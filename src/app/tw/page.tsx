@@ -121,7 +121,7 @@ export default function HantHome() {
             {H('免費生成四柱命盤，十神、藏干、起運一次看全。想再深一步，萬字命書引經據典，也說人話。')}
           </p>
 
-          <form className="hw-form" onSubmit={handleSubmit} autoComplete="off">
+          <form id="free-chart" className="hw-form scroll-mt-24" onSubmit={handleSubmit} autoComplete="off">
             <div className="hw-row">
               <div>
                 <label className="hw-f" htmlFor="y">{H('年')}</label>

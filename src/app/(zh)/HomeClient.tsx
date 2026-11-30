@@ -168,7 +168,7 @@ export default function Home() {
             <p className="hw-lede">
               免费生成四柱命盘，十神、藏干、起运一次看全。想再深一步，万字命书引经据典，也说人话。
             </p>
-            <form className="hw-form" onSubmit={handleSubmit} autoComplete="off">
+            <form id="free-chart" className="hw-form scroll-mt-24" onSubmit={handleSubmit} autoComplete="off">
               <div className="hw-row">
                 <div>
                   <label className="hw-f" htmlFor="y">年</label>

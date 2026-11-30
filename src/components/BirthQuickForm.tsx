@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { track } from '@/lib/track'
 import BirthPlacePicker from '@/components/BirthPlacePicker'
@@ -59,15 +59,26 @@ export default function BirthQuickForm({
   locale = 'zh-Hans',
   chartPath = '/chart',
   className = '',
+  trackSlot = 'shengxiao_year_top_form',
+  compact = false,
+  idPrefix = 'quick',
 }: {
   locale?: SiteLang
   chartPath?: string
   /** 仅用于外部按语言/断点收窄样式（英文生肖页移动端），不影响默认外观 */
   className?: string
+  /** 入口标识：生肖页默认值保持不变；文章页传 article_top_form */
+  trackSlot?: string
+  /** 紧凑版：隐藏标题与说明，只保留字段与按钮（文章首屏用） */
+  compact?: boolean
+  /** 同页可能出现多份表单时用于避免 id 冲突 */
+  idPrefix?: string
 }) {
   const t = TEXT[locale] ?? TEXT['zh-Hans']
   const L = (s: string) => localize(s, locale)
   const router = useRouter()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const viewedRef = useRef(false)
   const now = new Date()
   const [year, setYear] = useState(String(now.getFullYear() - 30))
   const [month, setMonth] = useState('')
@@ -86,8 +97,35 @@ export default function BirthQuickForm({
   const markStart = () => {
     if (startedRef.current) return
     startedRef.current = true
-    track('paipan_cta_click', { slot: 'shengxiao_year_top_form', src: window.location.pathname.slice(0, 120) })
+    track('paipan_cta_click', { slot: trackSlot, src: window.location.pathname.slice(0, 120) })
   }
+
+  // 表单曝光：区分「首屏没看到表单」与「看到了但没碰」。
+  // 只用 IntersectionObserver，不监听滚动；一次挂载只报一次。
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el || viewedRef.current) return
+    if (typeof IntersectionObserver === 'undefined') {
+      viewedRef.current = true
+      track('form_view', { slot: trackSlot })
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            viewedRef.current = true
+            track('form_view', { slot: trackSlot })
+            io.disconnect()
+            break
+          }
+        }
+      },
+      { threshold: [0.5] },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [trackSlot])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -136,27 +174,27 @@ export default function BirthQuickForm({
   }
 
   return (
-    <div className={`hw-c-box mb-6${className ? ` ${className}` : ''}`}>
-      <h2 className="hw-c-secTitle">{t.title}</h2>
-      <p className="hw-c-body mb-4">{t.body}</p>
+    <div ref={rootRef} className={`hw-c-box mb-6${className ? ` ${className}` : ''}`}>
+      {!compact && <h2 className="hw-c-secTitle">{t.title}</h2>}
+      {!compact && <p className="hw-c-body mb-4">{t.body}</p>}
       <form className="hw-form" onSubmit={handleSubmit} autoComplete="off">
         <div className="hw-row">
           <div>
-            <label className="hw-f" htmlFor="quick-y">{t.year}</label>
-            <select id="quick-y" className="hw-sel" value={year} onChange={(e) => { markStart(); setYear(e.target.value) }}>
+            <label className="hw-f" htmlFor={`${idPrefix}-y`}>{t.year}</label>
+            <select id={`${idPrefix}-y`} className="hw-sel" value={year} onChange={(e) => { markStart(); setYear(e.target.value) }}>
               {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
             </select>
           </div>
           <div>
-            <label className="hw-f" htmlFor="quick-m">{t.month}</label>
-            <select id="quick-m" className="hw-sel" value={month} onChange={(e) => { markStart(); setMonth(e.target.value) }}>
+            <label className="hw-f" htmlFor={`${idPrefix}-m`}>{t.month}</label>
+            <select id={`${idPrefix}-m`} className="hw-sel" value={month} onChange={(e) => { markStart(); setMonth(e.target.value) }}>
               <option value="">--</option>
               {OPTS(1, 12).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </div>
           <div>
-            <label className="hw-f" htmlFor="quick-d">{t.day}</label>
-            <select id="quick-d" className="hw-sel" value={day} onChange={(e) => { markStart(); setDay(e.target.value) }}>
+            <label className="hw-f" htmlFor={`${idPrefix}-d`}>{t.day}</label>
+            <select id={`${idPrefix}-d`} className="hw-sel" value={day} onChange={(e) => { markStart(); setDay(e.target.value) }}>
               <option value="">--</option>
               {OPTS(1, 31).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
@@ -165,8 +203,8 @@ export default function BirthQuickForm({
         {/* 时辰与性别同一行：只增加一行高度，不把 CTA 压出首屏；时辰首项即「不确定」 */}
         <div className="flex items-end gap-3">
           <div className="min-w-0 flex-1">
-            <label className="hw-f" htmlFor="quick-h">{t.hour}</label>
-            <select id="quick-h" className="hw-sel" value={hour} onChange={(e) => { markStart(); setHour(e.target.value) }}>
+            <label className="hw-f" htmlFor={`${idPrefix}-h`}>{t.hour}</label>
+            <select id={`${idPrefix}-h`} className="hw-sel" value={hour} onChange={(e) => { markStart(); setHour(e.target.value) }}>
               <option value="">{t.unknownHour}</option>
               {OPTS(0, 23).map((h) => (
                 <option key={h} value={h}>{t.hourUnit === '' ? `${String(h).padStart(2, '0')}:00` : `${h} ${t.hourUnit}`}</option>
@@ -175,11 +213,11 @@ export default function BirthQuickForm({
           </div>
           <div className="hw-seg shrink-0" style={{ marginBottom: 0 }} role="radiogroup" aria-label={t.male + '/' + t.female}>
             <label className="hw-segLabel">
-              <input type="radio" name="quick-g" checked={gender === 1} onChange={() => { markStart(); setGender(1) }} />
+              <input type="radio" name={`${idPrefix}-g`} checked={gender === 1} onChange={() => { markStart(); setGender(1) }} />
               <span>{t.male}</span>
             </label>
             <label className="hw-segLabel">
-              <input type="radio" name="quick-g" checked={gender === 0} onChange={() => { markStart(); setGender(0) }} />
+              <input type="radio" name={`${idPrefix}-g`} checked={gender === 0} onChange={() => { markStart(); setGender(0) }} />
               <span>{t.female}</span>
             </label>
           </div>

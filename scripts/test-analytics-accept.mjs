@@ -92,6 +92,36 @@ const trackPage = read('src/components/TrackPageView.tsx')
 assert(/\/api\/invite\/claim/.test(trackPage), '落地页触发邀请领取')
 assert(/ml_ref_claimed/.test(trackPage), '领取结果本地标记，避免重复请求')
 
+// ── ④d 2026-11-30 会话边界 / 去重 / 曝光 / 文章入口 ─────────
+assert(/SESSION_IDLE_MS/.test(trackLib) && /ensureSession/.test(trackLib), 'sid 有 30 分钟空闲轮换（ensureSession）')
+assert(/ml_sess/.test(trackLib), '会话记录写入 ml_sess（兼容旧 ml_sid）')
+assert(/lastPageView/.test(trackLib) && /1000/.test(trackLib), 'page_view 1 秒同路径去重')
+assert(/ensureSession\(\)/.test(trackPage), 'TrackPageView 在 landingPath 前判定会话边界')
+assert(trackPage.indexOf('ensureSession()') < trackPage.indexOf('landingPath()'), 'ensureSession 在 landingPath 之前调用')
+
+for (const name of ['form_view', 'article_scroll']) {
+  assert(route.includes(`'${name}'`), `白名单包含 ${name}`)
+}
+const quick = read('src/components/BirthQuickForm.tsx')
+assert(/trackSlot/.test(quick) && /shengxiao_year_top_form/.test(quick), 'BirthQuickForm 支持 trackSlot，生肖页默认槽位不变')
+assert(/form_view/.test(quick), 'BirthQuickForm 上报 form_view')
+
+for (const p of ['src/app/(zh)/article/[slug]/page.tsx', 'src/app/tw/article/[slug]/page.tsx', 'src/app/en/article/[slug]/page.tsx']) {
+  const src = read(p)
+  assert(/BirthQuickForm/.test(src), `${p} 挂载首屏表单`)
+  assert(/article_top_form/.test(src), `${p} 使用 article_top_form 槽位`)
+  assert(/article-body/.test(src) && /ArticleScrollDepth/.test(src), `${p} 记录文章阅读深度`)
+}
+assert(!read('src/app/tw/article/[slug]/page.tsx').includes(": '/bazi'"), '繁体文章默认 CTA 不再指向 /bazi')
+
+for (const p of ['src/app/(zh)/HomeClient.tsx', 'src/app/tw/page.tsx', 'src/app/en/page.tsx']) {
+  assert(/id="free-chart"/.test(read(p)), `${p} 首页表单有 free-chart 锚点`)
+}
+
+const retention = read('supabase/events-retention.sql')
+assert(/interval '14 months'/.test(retention), 'events 保留期 14 个月')
+assert(/cron\.schedule/.test(retention) && /events_retention_14m/.test(retention), 'events 清理任务已注册为每日 pg_cron')
+
 // ── ⑤ 真调 route ───────────────────────────────────────────
 const { setServerSupabaseForTest } = await import('../src/lib/supabase.ts')
 const { POST } = await import('../src/app/api/track/route.ts')

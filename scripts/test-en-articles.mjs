@@ -85,7 +85,7 @@ console.log('\n⑤ canonical / hreflang / 内链方向')
   assert(dyn.includes('triAlternates(`/article/${slug}`)'), '文章/分类页 hreflang 三语互指')
   assert(!/href=["'`]\/article\//.test(dyn), '英文文章页内链不链回简体 /article')
   assert(!/href=["'`]\/tw\//.test(dyn), '英文文章页内链不链回繁体 /tw')
-  assert(dyn.includes("href: '/en/chart'") && dyn.includes("href: '/en/hemun'"), '文末 CTA 只指向 /en 树')
+  assert(dyn.includes("href: '/en'") && dyn.includes("href: '/en/hemun'"), '文末 CTA 只指向 /en 树（/en 首页直连表单，避免 /en/chart 二次跳转）')
 
   // hreflang 矩阵本身自检（抽样）
   const langs = triAlternates('/article/shenme-shi-bazi')

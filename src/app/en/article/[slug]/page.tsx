@@ -10,7 +10,11 @@ import {
   articlesInCategoryEn,
 } from '@/lib/articlesEn'
 import type { ArticleCategorySlug } from '@/lib/articlesEn/types'
-import { triAlternates } from '@/lib/lang'
+import { triAlternates, pathForLang } from '@/lib/lang'
+import BirthQuickForm from '@/components/BirthQuickForm'
+import PaipanCta from '@/components/PaipanCta'
+import ArticleScrollDepth from '@/components/article/ArticleScrollDepth'
+import { isArticleFormPilot } from '@/lib/articleFormPilot'
 
 export function generateStaticParams() {
   return [
@@ -50,31 +54,31 @@ export async function generateMetadata({
 // 文末 CTA：只指向 /en 树（不链回中文页）
 const CTA: Record<ArticleCategorySlug, { href: string; title: string; desc: string; text: string }> = {
   bazi: {
-    href: '/en/chart',
+    href: '/en',
     title: 'Put the theory on your own chart',
     desc: 'Enter your birth time to get your Four Pillars, Day Master strength, chart pattern and luck cycles.',
     text: 'Cast my chart free',
   },
   shishen: {
-    href: '/en/chart',
+    href: '/en',
     title: 'See which Ten Gods your chart carries',
     desc: 'A full chart shows every stem and branch, its Ten God, and how those roles interact.',
     text: 'Cast my chart free',
   },
   geju: {
-    href: '/en/chart',
+    href: '/en',
     title: 'Find the pattern in your own chart',
     desc: 'The pattern is decided by the month branch and how the chart supports or breaks the dominant role.',
     text: 'Cast my chart free',
   },
   wuxing: {
-    href: '/en/chart',
+    href: '/en',
     title: 'Count the Five Elements in your chart',
     desc: 'See which element is strong, which is missing, and what the season says about balance.',
     text: 'Cast my chart free',
   },
   shensha: {
-    href: '/en/chart',
+    href: '/en',
     title: 'Check which shensha your chart carries',
     desc: 'A full chart lists the auxiliary stars and where they sit, so you can judge them in context.',
     text: 'Cast my chart free',
@@ -159,6 +163,7 @@ export default async function EnArticleOrCategoryPage({
 
   const catName = categoryNameEn(article.category)
   const cta = CTA[article.category]
+  const pilot = isArticleFormPilot('en', article.slug)
   const related = articlesInCategoryEn(article.category)
     .filter((a) => a.slug !== article.slug)
     .slice(0, 4)
@@ -223,7 +228,20 @@ export default async function EnArticleOrCategoryPage({
             {article.description}
           </p>
 
-          <div className="prose prose-amber max-w-none">
+          {/* First-screen chart entry (2026-11-30 pilot) */}
+          {pilot && (
+            <div id="article-paipan" className="scroll-mt-24">
+              <BirthQuickForm
+                locale="en"
+                chartPath={pathForLang('/chart', 'en')}
+                trackSlot="article_top_form"
+                compact
+                idPrefix="article-quick"
+              />
+            </div>
+          )}
+
+          <div id="article-body" className="prose prose-amber max-w-none">
             {article.sections.map((section, i) => (
               <section key={i} className="mb-6">
                 <h2 className="text-xl font-bold text-ink mb-3">{section.heading}</h2>
@@ -236,6 +254,8 @@ export default async function EnArticleOrCategoryPage({
             ))}
           </div>
 
+          <ArticleScrollDepth targetId="article-body" slug={article.slug} />
+
           <div className="mt-8 pt-6 border-t border-amber-100 text-sm text-ink-light">
             <p>
               Disclaimer: this article is educational content drawn from classical Chinese
@@ -247,9 +267,9 @@ export default async function EnArticleOrCategoryPage({
         <div className="hw-c-cta mb-6">
           <h2 className="hw-c-secTitle">{cta.title}</h2>
           <p className="hw-c-dx">{cta.desc}</p>
-          <Link href={cta.href} className="hw-c-btnBig">
+          <PaipanCta href={pilot ? '#article-paipan' : cta.href} slot="article_bottom" className="hw-c-btnBig">
             {cta.text} →
-          </Link>
+          </PaipanCta>
         </div>
 
         {related.length > 0 && (

@@ -52,7 +52,9 @@ export default function EnHome() {
             True Solar Time correction is applied when a birth place is given.
           </p>
 
-          <EnHomeForm />
+          <div id="free-chart" className="scroll-mt-24">
+            <EnHomeForm />
+          </div>
 
           <p className="hw-lede">
             Bazi reads a birth moment as four pillars: year, month, day and hour. Each pillar has one

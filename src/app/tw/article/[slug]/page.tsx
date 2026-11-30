@@ -7,6 +7,11 @@ import { hantAlternates } from '@/lib/hant-seo'
 import { toHant } from '@/lib/hant'
 import { SKUS, formatPriceUSD } from '@/lib/pricing'
 import { relatedHantArticles } from '@/lib/relatedArticles'
+import BirthQuickForm from '@/components/BirthQuickForm'
+import PaipanCta from '@/components/PaipanCta'
+import ArticleScrollDepth from '@/components/article/ArticleScrollDepth'
+import { isArticleFormPilot } from '@/lib/articleFormPilot'
+import { pathForLang } from '@/lib/lang'
 
 // 繁体文章详情 / 分类（/tw/article/<slug>）
 // 与简体页同构：一个 [slug] 路由同时承担「分类列表」与「文章详情」两种形态。
@@ -103,6 +108,7 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
   const related = relatedHantArticles(article, 6)
   const catName = toHant(ARTICLE_CATEGORIES.find((c) => c.slug === article.category)?.name ?? '')
   const cta = article.cta
+  const pilot = isArticleFormPilot('zh-Hant', article.slug)
 
   const BASE = 'https://www.mingcharts.com'
   const articleUrl = `${BASE}/tw/article/${article.slug}`
@@ -157,6 +163,19 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
           <h1 className="text-2xl md:text-3xl font-bold text-ink mb-4 leading-tight">{toHant(article.title)}</h1>
           <p className="text-ink-light text-sm border-b border-amber-100 pb-4 mb-6">{toHant(article.description)}</p>
 
+          {/* 首屏排盤入口（2026-11-30 試點） */}
+          {pilot && (
+            <div id="article-paipan" className="scroll-mt-24">
+              <BirthQuickForm
+                locale="zh-Hant"
+                chartPath={pathForLang('/chart', 'zh-Hant')}
+                trackSlot="article_top_form"
+                compact
+                idPrefix="article-quick"
+              />
+            </div>
+          )}
+
           {/* 合婚文章首段入口（2026-11-12 B 階段） */}
           {article.slug === 'bazi-hehun-zenme-kan' && (
             <p className="text-[15px] text-ink/80 leading-relaxed bg-gold/5 border border-gold/15 rounded px-4 py-3 mb-6">
@@ -166,7 +185,7 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
             </p>
           )}
 
-          <div className="prose prose-amber max-w-none">
+          <div id="article-body" className="prose prose-amber max-w-none">
             {article.sections.map((section, i) => (
               <section key={i} className="mb-6">
                 <h2 className="text-xl font-bold text-ink mb-3">{toHant(section.heading)}</h2>
@@ -176,6 +195,8 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
               </section>
             ))}
           </div>
+
+          <ArticleScrollDepth targetId="article-body" slug={article.slug} />
 
           <div className="mt-8 pt-6 border-t border-amber-100 text-sm text-ink-light">
             <p>聲明：本文為命理知識科普，內容基於傳統命理經典整理，僅供學習參考，不構成人生決策建議。</p>
@@ -187,7 +208,11 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
           <p className="hw-c-dx">
             {cta ? toHant(cta.desc) : '輸入出生時辰，獲取您的八字命盤、格局旺衰、大運流年完整分析'}
           </p>
-          <Link href={cta ? (cta.hantHref ?? cta.href) : '/bazi'} className="hw-c-btnBig">{cta ? toHant(cta.text) : '免費排盤'} →</Link>
+          <PaipanCta
+            href={pilot ? '#article-paipan' : (cta ? (cta.hantHref ?? cta.href) : pathForLang('/', 'zh-Hant'))}
+            slot="article_bottom"
+            className="hw-c-btnBig"
+          >{cta ? toHant(cta.text) : '免費排盤'} →</PaipanCta>
           {cta?.priceSku && (
             <p className="mt-3 text-xs text-ink-light">
               {formatPriceUSD(SKUS[cta.priceSku].priceUSD)} · 一次性購買，解鎖後永久回看

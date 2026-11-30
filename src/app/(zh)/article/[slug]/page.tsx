@@ -1,6 +1,9 @@
 import Link from 'next/link'
 import Nav from '@/components/Nav'
 import PaipanCta from '@/components/PaipanCta'
+import BirthQuickForm from '@/components/BirthQuickForm'
+import ArticleScrollDepth from '@/components/article/ArticleScrollDepth'
+import { isArticleFormPilot } from '@/lib/articleFormPilot'
 import VideoEmbed from '@/components/VideoEmbed'
 import { notFound } from 'next/navigation'
 import { articles, ARTICLE_CATEGORIES } from '@/lib/articles'
@@ -144,6 +147,8 @@ export default async function ArticleOrCategoryPage({ params }: { params: Promis
     ],
   }
 
+  const pilot = isArticleFormPilot('zh-Hans', article.slug)
+
   return (
     <main className="hw-page">
       <Nav />
@@ -177,6 +182,19 @@ export default async function ArticleOrCategoryPage({ params }: { params: Promis
               {article.description}
             </p>
 
+            {/* 首屏排盘入口（2026-11-30 试点）：把已验证有效的表单搬到流量最大的页面 */}
+            {pilot && (
+              <div id="article-paipan" className="scroll-mt-24">
+                <BirthQuickForm
+                  locale="zh-Hans"
+                  chartPath="/chart"
+                  trackSlot="article_top_form"
+                  compact
+                  idPrefix="article-quick"
+                />
+              </div>
+            )}
+
             {/* 合婚文章首段入口（2026-11-12 B 阶段）：给只想看结果的人一条直达路径 */}
             {article.slug === 'bazi-hehun-zenme-kan' && (
               <p className="text-[15px] text-ink/80 leading-relaxed bg-gold/5 border border-gold/15 rounded px-4 py-3 mb-6">
@@ -197,7 +215,7 @@ export default async function ArticleOrCategoryPage({ params }: { params: Promis
               />
             )}
 
-            <div className="prose prose-amber max-w-none">
+            <div id="article-body" className="prose prose-amber max-w-none">
               {article.sections.map((section, i) => (
                 <section key={i} className="mb-6">
                   <h2 className="text-xl font-bold text-ink mb-3">{section.heading}</h2>
@@ -207,6 +225,8 @@ export default async function ArticleOrCategoryPage({ params }: { params: Promis
                 </section>
               ))}
             </div>
+
+            <ArticleScrollDepth targetId="article-body" slug={article.slug} />
 
             <div className="mt-8 pt-6 border-t border-amber-100 text-sm text-ink-light">
               <p>声明：本文为命理知识科普，内容基于传统命理经典整理，仅供学习参考，不构成人生决策建议。</p>
@@ -219,7 +239,11 @@ export default async function ArticleOrCategoryPage({ params }: { params: Promis
             <p className="hw-c-dx">
               {cta?.desc ?? '输入出生时辰，获取您的八字命盘、格局旺衰、大运流年完整分析'}
             </p>
-            <PaipanCta href={cta?.href ?? '/'} slot="article_bottom" className="hw-c-btnBig">
+            <PaipanCta
+              href={pilot ? (cta?.priceSku ? (cta?.href ?? '/') : '#article-paipan') : (cta?.href ?? '/#free-chart')}
+              slot="article_bottom"
+              className="hw-c-btnBig"
+            >
               {cta?.text ?? '免费排盘'} →
             </PaipanCta>
             {cta?.priceSku && (
