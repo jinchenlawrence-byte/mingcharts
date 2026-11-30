@@ -14,6 +14,8 @@ const OPTS = (from: number, to: number) => Array.from({ length: to - from + 1 },
 const TEXT: Record<string, {
   title: string; body: string; year: string; month: string; day: string; hour: string; unknownHour: string; hourUnit: string
   male: string; female: string; placeLabel: string; placePlaceholder: string; clearPlace: string; other: string; cta: string; hint: string; loading: string; fail: string; net: string
+  /** 强调模式专用（首屏曝光实验）：小标签与引导句，未启用时为空 */
+  eyebrow?: string; lead?: string
 }> = {
   'zh-Hans': {
     title: '先看属于你自己的命盘',
@@ -28,6 +30,8 @@ const TEXT: Record<string, {
   'zh-Hant': {
     title: '先看屬於你自己的命盤',
     body: '生肖只是 12 分之一的共性參考。填出生年月日，直接看你本人的四柱與大運；時辰與出生地可選填。',
+    eyebrow: '免費個人命盤 · 30 秒 · 免註冊',
+    lead: '同一個生肖，每個人的四柱、大運都不一樣；填完就看得到你的命盤，再回來對照這一年的走勢。',
     year: '年', month: '月', day: '日', hour: '出生時辰（可選）', unknownHour: '不確定（按午時 12:00）', hourUnit: '時',
     male: '男', female: '女',
     placeLabel: '出生地', placePlaceholder: '選擇出生地（可選）', clearPlace: '清除出生地', other: '其它',
@@ -61,6 +65,7 @@ export default function BirthQuickForm({
   className = '',
   trackSlot = 'shengxiao_year_top_form',
   compact = false,
+  prominent = false,
   idPrefix = 'quick',
 }: {
   locale?: SiteLang
@@ -71,6 +76,8 @@ export default function BirthQuickForm({
   trackSlot?: string
   /** 紧凑版：隐藏标题与说明，只保留字段与按钮（文章首屏用） */
   compact?: boolean
+  /** 强调模式（2026-12-01 繁体 2027 首屏曝光实验组）：只加权重视觉与引导，字段与文案一条不改 */
+  prominent?: boolean
   /** 同页可能出现多份表单时用于避免 id 冲突 */
   idPrefix?: string
 }) {
@@ -174,9 +181,11 @@ export default function BirthQuickForm({
   }
 
   return (
-    <div ref={rootRef} className={`hw-c-box mb-6${className ? ` ${className}` : ''}`}>
-      {!compact && <h2 className="hw-c-secTitle">{t.title}</h2>}
+    <div ref={rootRef} className={`hw-c-box mb-6${prominent ? ' hw-y-form--emph' : ''}${className ? ` ${className}` : ''}`}>
+      {prominent && t.eyebrow && <p className="hw-y-form-eyebrow">{t.eyebrow}</p>}
+      {!compact && <h2 className={`hw-c-secTitle${prominent ? ' hw-y-form-title' : ''}`}>{t.title}</h2>}
       {!compact && <p className="hw-c-body mb-4">{t.body}</p>}
+      {prominent && t.lead && <p className="hw-y-form-lead">{t.lead}</p>}
       <form className="hw-form" onSubmit={handleSubmit} autoComplete="off">
         <div className="hw-row">
           <div>
@@ -253,7 +262,7 @@ export default function BirthQuickForm({
           )}
         </div>
         <button type="submit" disabled={loading}
-          className="mt-4 w-full rounded-full bg-hw-water py-3 text-base font-bold text-white transition hover:brightness-110 disabled:opacity-60">
+          className={`mt-4 w-full rounded-full bg-hw-water py-3 text-base font-bold text-white transition hover:brightness-110 disabled:opacity-60${prominent ? ' hw-y-form-cta' : ''}`}>
           {loading ? t.loading : t.cta}
         </button>
         {error && <p className="mt-2 text-center text-sm text-danger-ink">{error}</p>}

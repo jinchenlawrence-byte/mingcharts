@@ -144,6 +144,12 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
   const copy = intent ? { ...base, h1: intent.h1, relationText: intent.intro } : base
   const prevYear = LIUNIAN_YEARS[LIUNIAN_YEARS.indexOf(year) - 1]
   const nextYear = LIUNIAN_YEARS[LIUNIAN_YEARS.indexOf(year) + 1]
+  // 2026-12-01 首屏表單曝光實驗（A/B）：僅繁體 2027 共 12 頁上實驗組。
+  // 位置：把排盤表單提到麵包屑之後、H1 之前；視覺：走 BirthQuickForm 的 prominent 強調模式
+  // （外框／底色／CTA 放大＋引導標籤與引導句，不刪任何既有文字）。
+  // 對照組：繁體 2028 共 12 頁刻意保持原樣（表單仍在 H1 之後、無強調樣式），
+  // 其餘 60 頁與簡體／英文樹完全不變（順序、樣式、文案一字不動）。
+  const emphasizeForm = locale === 'zh-Hant' && year === 2027
 
   return (
     <div className={`hw-wrap hw-c-pg${locale === 'en' ? ' hw-en-y' : ''}`}>
@@ -158,6 +164,10 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
           <span>{copy.yearCrumb}</span>
         </nav>
 
+        {emphasizeForm && (
+          <BirthQuickForm locale={locale} chartPath={pathForLang('/chart', locale)} prominent />
+        )}
+
         <div className="hw-c-box mb-6 hw-y-hero">
           <div className="flex items-center justify-between flex-wrap gap-3 mb-3">
             <h1 className="text-2xl md:text-3xl font-bold text-ink">{copy.h1}</h1>
@@ -169,8 +179,11 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
           )}
         </div>
 
-        {/* 首屏排盘入口：生肖只是 1/12，先让用户拿到自己的盘（2026-11-11） */}
-        <BirthQuickForm locale={locale} chartPath={pathForLang('/chart', locale)} className={locale === 'en' ? 'hw-y-form' : ''} />
+        {/* 首屏排盘入口：生肖只是 1/12，先让用户拿到自己的盘（2026-11-11）
+            2026-12-01：繁体 2027 已把表单提到 H1 之前，这里不再重复渲染；2028 为对照组仍走这里。 */}
+        {!emphasizeForm && (
+          <BirthQuickForm locale={locale} chartPath={pathForLang('/chart', locale)} className={locale === 'en' ? 'hw-y-form' : ''} />
+        )}
 
         {copy.sections.map(([title, body]) => (
           <FortuneSection key={title} title={title} body={body} />

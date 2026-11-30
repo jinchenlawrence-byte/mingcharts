@@ -2903,3 +2903,54 @@ h1, h2, h3, .font-serif-sc {
   .hw-en-y .hw-y-form button.mt-4 { margin-top: 10px; padding-top: 9px; padding-bottom: 9px; }
   .hw-en-y .hw-y-form p.mt-2.text-xs { margin-top: 6px; font-size: 11px; line-height: 1.45; }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   繁體生肖流年頁 · 首屏排盤表單曝光實驗（2026-12-01）
+   範圍：僅 /tw/shengxiao/<屬相>/2027 共 12 頁（由 ShengXiaoYearView 的
+        emphasizeForm 傳入 BirthQuickForm prominent，其他頁面不掛此類）。
+   對照組：/tw/shengxiao/<屬相>/2028 共 12 頁維持原樣，不掛此類。
+   目的：把表單提到 H1 之前後，用外框／極淺底色／CTA 放大拉高視覺權重，
+        並新增引導標籤與引導句；既有標題、說明、欄位、提示一條不刪。
+   色彩紀律：底色僅 6% 水色 tint（接近白），字仍為 --hw-ink；不整塊鋪語義色。
+   ═══════════════════════════════════════════════════════════ */
+.hw-y-form--emph {
+  border: 2px solid color-mix(in srgb, var(--hw-water) 40%, var(--hw-line));
+  background: color-mix(in srgb, var(--hw-water) 6%, var(--hw-surface));
+  box-shadow: var(--sh-2);
+  padding: var(--sp-card) var(--sp-5);
+}
+.hw-y-form-eyebrow {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 2px 10px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--hw-water) 12%, var(--hw-surface));
+  /* 12px 属于小字号，蓝字压在浅蓝底上只有约 3.96:1；这里用墨色保证 ≥4.5:1，
+     蓝色只留在外框与底色上做点缀。 */
+  color: var(--hw-ink);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+}
+.hw-y-form--emph .hw-y-form-title {
+  font-size: var(--fs-xl);
+  line-height: 1.35;
+}
+.hw-y-form-lead {
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+  color: var(--hw-ink);
+}
+.hw-y-form--emph .hw-y-form-cta {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font-size: var(--fs-lg);
+  box-shadow: var(--sh-2);
+}
+@media (max-width: 520px) {
+  .hw-y-form--emph { padding: 14px 16px; }
+  .hw-y-form--emph .hw-y-form-title { font-size: var(--fs-lg); }
+  .hw-y-form-eyebrow { margin-bottom: 4px; }
+  .hw-y-form-lead { margin-bottom: 12px; }
+}
