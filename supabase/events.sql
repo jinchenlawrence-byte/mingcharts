@@ -1,9 +1,11 @@
 -- 流量漏斗事件表（2026-10-21）：只记行为，不记命理内容与个人信息。
 -- 写入一律走服务端 /api/track（service_role，绕过 RLS）；客户端 anon key 不可读写。
+-- 14 个月保留清理见 supabase/events-retention.sql（pg_cron 每日任务）。
 -- 【执行方式】SQL Editor 整段执行，可重复执行。
 CREATE TABLE IF NOT EXISTS events (
   id BIGSERIAL PRIMARY KEY,
-  -- 登录用户才记 user_id；匿名访问为 NULL
+  -- 当前上报接口不写 user_id：事件只以随机 sid 为键，不关联账号。
+  -- 保留该列以备将来；若启用，必须同步更新隐私政策 §4.3 的「与账号的关联」表述。
   user_id UUID REFERENCES profiles(id) ON DELETE SET NULL,
   -- 浏览器会话 id（localStorage 生成），用于把同一访客的多步串成漏斗
   sid TEXT NOT NULL,

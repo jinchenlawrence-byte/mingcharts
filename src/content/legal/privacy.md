@@ -1,6 +1,6 @@
 # Privacy Policy — MingCharts
 
-> **状态**：v0.3 定稿（2026-10-20），**待发布**
+> **状态**：v0.4 定稿（2026-11-30），**待发布**
 > **基座**：Waffo Pancake 官方 [Privacy Policy 模板](https://docs.waffo.ai/mor/account-reviews/privacy-policy)（GDPR/CCPA 感知）
 > **本次修订依据**：Waffo 三份官方清单（我方已取全文并逐条对照）
 > · [Account Reviews 总清单](https://docs.waffo.ai/mor/account-reviews)
@@ -39,9 +39,12 @@
               · DeepSeek（AI 文本生成）    → 中国
               · Waffo Pancake（支付）      → Merchant of Record，PCI-DSS
 ★ 实际 AI 模型  DeepSeek（deepseek-chat）—— 唯一使用
-★ 分析/追踪工具  无
+★ 第一方统计    自建 /api/track → events 表（无第三方统计/广告 SDK）
+★ 分析/追踪工具  无第三方
 ★ Cookie      @supabase/ssr 认证 session（严格必要）
-★ localStorage localStorage['currentChart']（功能性：记住你上次查看的命盘）
+★ localStorage · localStorage['currentChart']（功能性：记住你上次查看的命盘）
+              · localStorage['ml_sess'] / ['ml_ref'] / ['ml_ref_claimed']（第一方统计与邀请归因）
+★ sessionStorage · ['ml_touch']（首次触达 UTM/来源）· ['ml_lp']（会话首次落地路径）
 ```
 
 ---
@@ -50,7 +53,7 @@
 
 **MingCharts**
 
-Last Updated: 2026-10-20
+Last Updated: 2026-11-30
 
 **Jin Chen (金晨)**, an **individual (natural person)** operating under the laws of the People's Republic of China ("we", "us", or "our"), operates MingCharts and is committed to protecting your privacy. This Privacy Policy ("Policy") explains how we collect, use, store, and share your personal information when you use MingCharts (the "Service"), and the rights available to you.
 
@@ -110,18 +113,56 @@ We may aggregate or anonymize data for statistical purposes. Such data cannot be
 
 ### 4.1 What We Actually Use
 
-**★ We use no analytics, advertising, or cross-site tracking tools. The only client-side storage we use is the following:**
+**★ Apart from the first-party measurement described in Section 4.3, we use no analytics, advertising, or cross-site tracking tools. The client-side storage we use is the following:**
 
 | Type | What it is | Purpose | Disableable |
 |---|---|---|---|
 | **Strictly necessary (cookie)** | Authentication session cookie set by our authentication provider (`@supabase/ssr`) | Keeps you logged in; secures your session | No — the Service cannot work without it |
 | **Functional (local storage)** | `localStorage['currentChart']` | Remembers the chart you last viewed, so you can return to it | Yes — clearing your browser storage removes it; the Service still works |
 
-**There is no "Analytics" or "Marketing" row, because we do not use any such tools.** If we ever add one, this table and Section 10 will be updated and you will be notified as described in Section 13.
+**There is no third-party "Analytics" or "Marketing" row, because we use no such tools.** Our own first-party measurement is described in Section 4.3. If we ever add a third-party tool, this table and Section 10 will be updated and you will be notified as described in Section 13.
 
 ### 4.2 Managing Storage
 
 You can clear cookies and local storage at any time through your browser settings. Doing so will log you out and remove the remembered chart; nothing else is affected.
+
+### 4.3 First-Party Measurement and Local Keys
+
+**★ We measure use of the Service ourselves. This is first-party measurement: it runs on our own domain and writes to our own database. We use no third-party analytics, advertising, or cross-site tracking tools.**
+
+When you use the Service, our own endpoint (`/api/track`) records:
+
+- the type of action (for example, a page view, a chart submission, a preview opening, or a checkout click);
+- the page path;
+- a random browser identifier (see the table below);
+- first-touch attribution — `utm_source`, `utm_medium`, `utm_campaign`, and the referring page — fixed at the start of the measurement session (renewed after 30 minutes of inactivity);
+- short technical labels attached to the action (for example, which product or module it concerns);
+- when the action happened.
+
+**This record does not include your name, email address, password, birth date or time, birth place, chart content, report text, or payment details. We do not store your IP address in this event log, and we do not use advertising identifiers, pixels, or cross-site tracking.**
+
+| Key | Storage | What it holds | Purpose | Removable |
+|---|---|---|---|---|
+| `ml_sess` | localStorage | `{ sid, at }`: a random identifier (UUID) plus the last-activity time; not derived from you | Groups actions within one visit; after **30 minutes of inactivity** a new identifier is created | Yes — clearing site data creates a new identifier |
+| `ml_touch` | sessionStorage | First-touch `utm_*` values and referrer for the current measurement session | Stops internal navigation from being counted as a new source | Yes — cleared when the session rotates (30 min idle) or the tab closes |
+| `ml_lp` | sessionStorage | The first page path you landed on in the current measurement session | Attributes a chart submission to the page that brought you | Yes — cleared when the session rotates (30 min idle) or the tab closes |
+| `ml_ref` | localStorage | A referral code from a share link, if present | Credits the person who shared the link for referral rewards | Yes |
+| `ml_ref_claimed` | localStorage | A flag that a referral code was already submitted | Prevents duplicate referral submissions | Yes |
+
+You can clear all of these through your browser settings. The Service still works, but you will be signed out, and the remembered chart and referral code will be gone.
+
+#### How this relates to your account
+
+**In the current version, measurement events are not attached to your account.** They are keyed only to the random `ml_sid` in your browser, which contains no personal information and is not derived from your email address, account ID, or device identifiers. Our application does not write your account ID into the event log.
+
+Two things you should know:
+
+- The identifier is session-scoped: activity in the same browser is grouped under one identifier for up to 30 minutes of inactivity, including across sign-ins during that window. After 30 minutes without activity, a new identifier is created. Clearing site data also creates a new identifier.
+- If you arrive through a share link, the referral code in `ml_ref` is submitted **after you sign in**, so that we can record who invited whom and grant the referral reward. That referral record links the inviter's account and your account; it does not attach your browsing events to either account.
+
+**Retention.** Event records are kept for up to **14 months** and then deleted.
+
+**How to stop it.** You can block requests to `/api/track` (for example, with a content blocker) or clear site data. This does not affect chart calculation, reports, or purchases.
 
 ## 5. Sharing & Disclosure
 
@@ -153,6 +194,7 @@ In the event of a security incident affecting your rights, we will notify you an
 | Transaction records | **10 years** (Chinese accounting and tax requirements) | Archive, then delete |
 | Support records | **2 years** | Secure deletion |
 | Security and access logs | **6 months** | Secure deletion |
+| First-party measurement events | **14 months** | Delete |
 
 **★ Why 10 years for transactions**: Chinese accounting and tax rules require business records to be retained for this period. Because the operator is a natural person subject to those rules, we keep transaction records for that term and no longer.
 
@@ -238,6 +280,7 @@ We keep a version log so that it is possible to establish which version of this 
 
 | Version | Effective date | Summary of changes |
 |---|---|---|
+| v0.4 | **2026-11-30** | Added **Section 4.3**, which discloses our own first-party measurement (`/api/track` events), the five `ml_*` browser keys and their purposes, and the current relationship between these events and user accounts. Added the corresponding **14-month** retention row in Section 7. The existing commitments — no sale of personal information, no advertising, no cross-site tracking, and no third-party analytics — are unchanged. |
 | v0.3 | **2026-10-20** | Added disclosure for the optional **"Sign in with Google"** method: Google is named as an identity provider and as a recipient of authentication data (email address, name, profile picture URL) in Sections 2.1, 5, and 10. Email-and-password accounts are unchanged — no new data is collected for them. |
 | v0.2 | **2026-10-09** | First published version. Aligned to Waffo Pancake merchant requirements: named the Merchant of Record; specific AI model disclosure (`deepseek-chat`); storage locations stated (US `us-east-1` / US `iad1` / China); client-side storage documented accurately including `localStorage`; explicit statement that no analytics or advertising trackers are used; retention periods set to real terms; single monitored contact address. |
 | v0.1 | — (unpublished draft) | Initial draft based on the Waffo Pancake privacy policy template. |
@@ -252,8 +295,8 @@ We keep a version log so that it is possible to establish which version of this 
 2. **§5 把「传给 DeepSeek 的是什么、不是什么」写清楚**
    —— Waffo 模板要求披露 AI 服务商；我们逐条列明传什么、**明确"不传姓名/邮箱/密码/支付信息"**。
 
-3. **★ §4 把「不用任何分析工具」当成一条正面陈述**
-   —— 与其留一个 `[LIST TOOLS]` 占位，不如如实写"无"。这既符合清单要求，也是我们真实的做法。
+3. **★ §4 如实区分第一方统计与第三方工具**
+   —— 自建 `/api/track` 确实在统计使用行为，因此不再笼统写「无任何分析工具」，而是写明「第一方统计 + 零第三方 SDK」；这既符合清单要求，也与代码一致。
 
 4. **★ §10 用表格写实三处存放地**
    —— 审核方与用户都能一眼看清数据去了哪里；且本节自带"变更即更新"的承诺。
