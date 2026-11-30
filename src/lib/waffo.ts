@@ -111,6 +111,26 @@ export function verifyWaffoEvent(
   })
 }
 
+// ── 生产环境测试模式回调拦截（2026-12-01）────────────────────
+// 背景：2026-10 接入期使用 Waffo 测试模式，测试回调被当成真实事件落库，
+//       造成 24 条无法归属生产交易的 webhook。此后生产环境只接受 mode=prod。
+// 判定口径：
+//   · 生产 = VERCEL_ENV=production；本地/无 VERCEL_ENV 时回退 NODE_ENV=production
+//   · Preview（VERCEL_ENV=preview）不拦截，便于联调
+//   · 仅明确 mode==='test' 才拒绝；缺字段/未知值放行，避免误杀真实回调
+export function shouldRejectTestModeEvent(
+  event: Pick<WebhookEvent, 'mode'>,
+  runtime: { nodeEnv?: string; vercelEnv?: string } = {
+    nodeEnv: process.env.NODE_ENV,
+    vercelEnv: process.env.VERCEL_ENV,
+  },
+): boolean {
+  const isProductionRuntime = runtime.vercelEnv
+    ? runtime.vercelEnv === 'production'
+    : runtime.nodeEnv === 'production'
+  return isProductionRuntime && event.mode === 'test'
+}
+
 // ── createSession 入参构造（纯函数，便于离线行为断言）─────────
 export interface CheckoutParamsInput {
   productId: string

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createServerSupabase } from '@/lib/supabase'
-import { verifyWaffoEvent } from '@/lib/waffo'
+import { verifyWaffoEvent, shouldRejectTestModeEvent } from '@/lib/waffo'
 import { createWaffoRepo, annotateProcessedWebhook, type ProcessedWebhookAttribution } from '@/lib/waffo-repo'
 import { handleWaffoEvent, buildPaidPaymentRow } from '@/lib/waffo-events'
 import { readGuestOrderEvent, handleGuestOrderEvent } from '@/lib/guestWaffo'
@@ -56,6 +56,17 @@ export async function POST(request: NextRequest) {
   } catch (e) {
     console.warn('[waffo-webhook] 验签失败:', e instanceof Error ? e.message : String(e))
     return new NextResponse('Invalid signature', { status: 401 })
+  }
+
+  // ── 生产环境拒收测试模式回调（2026-12-01）───────────────────────────────
+  // ★ 必须在任何落库/发权益之前拦截。验签通过对 test 公钥同样成立，
+  //   若不拦，测试单会再次写进 payments / processed_webhooks。
+  // ★ 回 200 而非 4xx：非 2xx 会触发官方无意义重试；这里只“不处理”，不是失败。
+  if (shouldRejectTestModeEvent(event)) {
+    console.warn(
+      `[waffo-webhook] 生产环境拒收测试模式回调 ${event.eventType}/${event.eventId} mode=${event.mode}`,
+    )
+    return NextResponse.json({ received: true, ignored: 'test_mode' })
   }
 
   // ── 游客单分流（先付款后注册 · 阶段 C，2026-11-17）─────────────────────
