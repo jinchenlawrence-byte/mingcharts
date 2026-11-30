@@ -29,6 +29,18 @@ export function aiDeploymentId(): string | null {
   return process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_GIT_COMMIT_SHA || null
 }
 
+/**
+ * 观测记录的重试标识：报告未落库时（saveReport 返回 null）也必须有一个可查的 id，
+ * 否则失败行 request_id 为空、无法与请求对上。
+ */
+export function aiRequestId(): string {
+  try {
+    return globalThis.crypto.randomUUID()
+  } catch {
+    return `run-${Date.now()}-${Math.random().toString(16).slice(2)}`
+  }
+}
+
 export async function logAiRun(client: SupabaseClient | null, input: AiRunInput): Promise<void> {
   if (!client) return
   try {

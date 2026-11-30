@@ -465,7 +465,12 @@ console.log('—— ⑨ 未解锁不调 AI（route 的 unlocked 三元守卫）�
   const { readFileSync } = await import('node:fs')
   const routeSrc = readFileSync(new URL('../src/app/api/liunian/route.ts', import.meta.url), 'utf8')
   // ★ 预算熔断（第三档）在守卫末尾追加「&& !aiBlocked」；正则兼容旧形态（可选段）。
-  const guarded = /const aiReport = unlocked(?: && userId)?(?: && !aiBlocked)? \? await generateAILiunian/.test(routeSrc)
+  // ★ 兼容 2026-11-30 异常留痕重构：守卫抽出为 aiAttempted，AI 调用移入 if (aiAttempted) + try/catch。
+  const inlineGuard = /const aiReport = unlocked(?: && userId)?(?: && !aiBlocked)? \? await generateAILiunian/.test(routeSrc)
+  const flagGuard =
+    /const aiAttempted = !!unlocked && !!userId && !aiBlocked/.test(routeSrc) &&
+    /if \(aiAttempted\) \{\s*try \{\s*aiReport = await generateAILiunian/.test(routeSrc)
+  const guarded = inlineGuard || flagGuard
   if (!guarded) fail('route 的 AI 调用未受 unlocked(&& userId) 守卫——未解锁/匿名每次点击都在花 AI 钱（发现③）')
   else console.log('  ✓ 结构守护：generateAILiunian 受 unlocked(&& userId) 守卫（未解锁/匿名 → null，零 AI 成本）')
 }

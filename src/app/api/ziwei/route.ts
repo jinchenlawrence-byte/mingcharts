@@ -16,7 +16,7 @@ import { localeFromRequest } from '@/lib/locale'
 import { isRegenRequest, regenGate } from '@/lib/regenPolicy'
 import { toHant } from '@/lib/hant'
 import { aiSourceCode, dominantFailure, type AiFailure } from '@/lib/aiReason'
-import { logAiRun } from '@/lib/aiRuns'
+import { logAiRun, aiRequestId } from '@/lib/aiRuns'
 
 /** 未解锁时的 preview（入库剥离、命中重算时共用，避免两处文案漂移） */
 // ★ 2026-11-09 免费分层：文案集中在 reportPreview（route 与详情页同源），
@@ -160,9 +160,18 @@ export async function POST(request: NextRequest) {
     const aiStartedAt = Date.now()
     // ★ 用对象承载失败原因：回调内赋值，避免 TS 把 let 变量窄化成 null
     const aiRun: { failure: AiFailure | null } = { failure: null }
-    const aiReport = aiAttempted
-      ? await generateAIZiwei(chart, analysis, { locale, onFailure: (f) => { aiRun.failure = f } })
-      : null
+    // ★ 2026-11-30：生成器抛出的意外异常也必须留痕并回退规则版——
+    //   此前异常会直接冒到 route 的 catch，既不写 ai_runs，也不给用户报告。
+    let aiReport: Awaited<ReturnType<typeof generateAIZiwei>> = null
+    if (aiAttempted) {
+      try {
+        aiReport = await generateAIZiwei(chart, analysis, { locale, onFailure: (f) => { aiRun.failure = f } })
+      } catch (e) {
+        const detail = e instanceof Error ? e.message : String(e)
+        console.error('[ziwei] AI 生成异常，回退规则版:', detail)
+        aiRun.failure = { code: 'unknown', detail, durationMs: Date.now() - aiStartedAt }
+      }
+    }
 
     // ★ 12 板块逐卷降级必须可见（2026-11-09）：degraded>0 时展示「12 个板块中 X 个为规则版」
     const ziweiSections = aiReport?._sections ?? 12
@@ -229,7 +238,11 @@ export async function POST(request: NextRequest) {
       kind: 'ziwei',
       title: deriveReportTitle('ziwei', reportInput),
       input: reportInput,
-      result: { ...stripEntitlementState(data), ai: rawAi, aiSource: rawAiSource } as never,
+      // ★ 2026-11-30：来源标签必须用【当前权益口径】的 aiSource，不能用 rawAiSource。
+      //   未解锁/免费时并未发起 AI（aiAttempted=false），rawAiSource 会落到
+      //   aiSourceCode(null) 的「AI 生成失败，原因未知」，导致免费报告被误记为 AI 失败；
+      //   与年运入库口径一致（未解锁存「未解锁」）。
+      result: { ...stripEntitlementState(data), ai: rawAi, aiSource } as never,
       cacheKey
     })
 
@@ -240,13 +253,14 @@ export async function POST(request: NextRequest) {
         module: 'ziwei',
         locale,
         outcome,
-        reason: ziweiReason?.code ?? null,
+        // ★ 失败/降级行不得留空原因：否则失败率按 reason 分组时会丢样本
+        reason: ziweiReason?.code ?? (outcome === 'success' ? null : 'unknown'),
         hits: ziweiReason?.hits ?? [],
         degraded: ziweiDegraded,
         sections: aiReport ? ziweiSections : 12,
         usage: aiReport?._usage ?? aiRun.failure?.usage ?? null,
         durationMs: aiReport ? Date.now() - aiStartedAt : aiRun.failure?.durationMs ?? Date.now() - aiStartedAt,
-        requestId: reportId
+        requestId: reportId ?? aiRequestId()
       })
     }
 

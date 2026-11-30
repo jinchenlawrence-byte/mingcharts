@@ -13,6 +13,57 @@ import type { MembershipPatch, PaidPaymentRow, WaffoPaymentRepository } from './
 
 const PG_UNIQUE_VIOLATION = '23505'
 
+/** processed_webhooks 对账字段（只存定位信息，不存完整 payload） */
+export interface ProcessedWebhookAttribution {
+  orderId?: string | null
+  paymentId?: string | null
+  orderMerchantExternalId?: string | null
+  buyerEmail?: string | null
+  amount?: number | null
+  resolution?: 'matched' | 'guest_matched' | 'historical_test' | 'backfilled' | 'unresolved'
+  notes?: string | null
+}
+
+/**
+ * ★ 2026-11-30：给已占位的 webhook 事件回填对账归属。
+ *   processed_webhooks 原先只记 (event_type,event_id)，25 条事件全部无法归属到 payments，
+ *   对账只能靠人肉比对。处理完成后把渠道单号/金额/买家邮箱与 resolution 写回该行。
+ *   best-effort：审计字段写入失败只告警，绝不阻断已完成的权益/流水处理。
+ */
+export async function annotateProcessedWebhook(
+  admin: SupabaseClient,
+  eventType: string,
+  eventId: string,
+  patch: ProcessedWebhookAttribution,
+): Promise<void> {
+  const update: Record<string, unknown> = {}
+  if ('orderId' in patch) update.order_id = patch.orderId ?? null
+  if ('paymentId' in patch) update.payment_id = patch.paymentId ?? null
+  if ('orderMerchantExternalId' in patch) {
+    update.order_merchant_external_id = patch.orderMerchantExternalId ?? null
+  }
+  if ('buyerEmail' in patch) update.buyer_email = patch.buyerEmail ?? null
+  if ('amount' in patch) update.amount = patch.amount ?? null
+  if ('resolution' in patch) update.resolution = patch.resolution ?? null
+  if ('notes' in patch) update.notes = patch.notes ?? null
+  if (!Object.keys(update).length) return
+  try {
+    const { error } = await admin
+      .from('processed_webhooks')
+      .update(update)
+      .eq('event_type', eventType)
+      .eq('event_id', eventId)
+    if (error) {
+      console.warn(`[waffo-webhook] 对账字段回填失败（不阻断） ${eventType}/${eventId}: ${error.message}`)
+    }
+  } catch (e) {
+    // 对账字段属于审计信息，网络/客户端异常不得把已完成的付款处理变成 500
+    console.warn(
+      `[waffo-webhook] 对账字段回填异常（不阻断） ${eventType}/${eventId}: ${e instanceof Error ? e.message : String(e)}`,
+    )
+  }
+}
+
 export function createWaffoRepo(admin: SupabaseClient): WaffoPaymentRepository {
   return {
     async markEventProcessed(eventType: string, eventId: string): Promise<boolean> {

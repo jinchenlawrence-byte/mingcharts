@@ -1,13 +1,44 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createServerSupabase } from '@/lib/supabase'
 import { verifyWaffoEvent } from '@/lib/waffo'
-import { createWaffoRepo } from '@/lib/waffo-repo'
+import { createWaffoRepo, annotateProcessedWebhook, type ProcessedWebhookAttribution } from '@/lib/waffo-repo'
 import { handleWaffoEvent, buildPaidPaymentRow } from '@/lib/waffo-events'
 import { readGuestOrderEvent, handleGuestOrderEvent } from '@/lib/guestWaffo'
 import { generateGuestFatebookReport } from '@/lib/guestReport'
 import { ensureFatebookReportByAdmin } from '@/lib/reportSave'
 import { isPartnerPack } from '@/lib/pricing'
 import { creditPartnerPurchase, clawbackPartnerUnits } from '@/lib/partnerCredits'
+
+/**
+ * 渠道事件 → processed_webhooks 对账字段（2026-11-30）。
+ * 只取定位信息（单号/金额/邮箱），不存完整 payload；resolution 由处理结果决定。
+ */
+function eventAttribution(
+  event: {
+    eventId: string
+    data: {
+      orderId?: string
+      paymentId?: string
+      orderMerchantExternalId?: string
+      buyerEmail?: string
+      chargedAmount?: string
+    }
+  },
+  resolution: ProcessedWebhookAttribution['resolution'],
+  notes: string,
+): ProcessedWebhookAttribution {
+  const amount = Number(event.data.chargedAmount)
+  return {
+    orderId: event.data.orderId ?? null,
+    // 退款/订阅事件不一定带 paymentId，但订单完成/扣款事件的 eventId 就是 PAY_ 单号
+    paymentId: event.data.paymentId ?? (event.eventId.startsWith('PAY_') ? event.eventId : null),
+    orderMerchantExternalId: event.data.orderMerchantExternalId ?? null,
+    buyerEmail: event.data.buyerEmail ?? null,
+    amount: Number.isFinite(amount) ? amount : null,
+    resolution,
+    notes,
+  }
+}
 
 // POST /api/webhooks/waffo —— Waffo 支付回调（本任务核心）
 //
@@ -85,6 +116,19 @@ export async function POST(request: NextRequest) {
           )
           break
       }
+      // ★ 2026-11-30 对账：把渠道单号/金额/买家与处理结果回填到 processed_webhooks
+      if (guestResult.kind !== 'guest_duplicate') {
+        const resolution: ProcessedWebhookAttribution['resolution'] =
+          guestResult.kind === 'guest_paid' ? 'guest_matched'
+            : guestResult.kind === 'guest_refunded' ? (guestResult.affected > 0 ? 'guest_matched' : 'unresolved')
+              : 'unresolved'
+        await annotateProcessedWebhook(
+          admin,
+          eventType,
+          eventId,
+          eventAttribution(event, resolution, `guest:${guestResult.kind}`),
+        )
+      }
       return NextResponse.json({ received: true })
     } catch (e) {
       console.error('[waffo-webhook] 游客事件处理失败（将依赖平台重试）:', e)
@@ -95,7 +139,8 @@ export async function POST(request: NextRequest) {
   // 直接 await 而非 after() 后台处理：落库只有两条快速 INSERT（远小于官方 10s 窗口），
   // 且 DB 故障时需要让响应为 5xx 触发 Waffo 重试——先回 200 再后台失败会永久丢事件。
   try {
-    const repo = createWaffoRepo(createServerSupabase())
+    const admin = createServerSupabase()
+    const repo = createWaffoRepo(admin)
     const result = await handleWaffoEvent(event, repo)
     const { eventType, eventId } = event
     const orderId = event.data?.orderId
@@ -255,6 +300,24 @@ export async function POST(request: NextRequest) {
           `[waffo-webhook] 订阅扣款已落账 ${eventType}/${eventId} plan=${result.plan} user=${result.userId} order=${orderId}`,
         )
         break
+    }
+
+    // ★ 2026-11-30 对账：把渠道单号/金额/买家与处理结果回填到 processed_webhooks。
+    //   duplicate 不覆盖（该行此前已处理并带自己的归属）；其余结果一律留痕，
+    //   无法匹配付款的标 unresolved，供人工按单号去渠道侧核对。
+    if (result.kind !== 'duplicate') {
+      const resolution: ProcessedWebhookAttribution['resolution'] =
+        result.kind === 'inserted' || result.kind === 'payment_conflict' || result.kind === 'membership_recorded'
+          ? 'matched'
+          : result.kind === 'payment_refunded'
+            ? (result.affected > 0 ? 'matched' : 'unresolved')
+            : 'unresolved'
+      await annotateProcessedWebhook(
+        admin,
+        eventType,
+        eventId,
+        eventAttribution(event, resolution, `account:${result.kind}`),
+      )
     }
   } catch (e) {
     // DB/基础设施故障：返 5xx 让 Waffo 按其策略重试

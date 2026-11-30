@@ -19,7 +19,7 @@ import {
 import { localeFromRequest } from '@/lib/locale'
 import { annualLockedPreviewOf, zonedNow } from '@/lib/liunianFree'
 import { aiSourceCode, type AiFailure } from '@/lib/aiReason'
-import { logAiRun } from '@/lib/aiRuns'
+import { logAiRun, aiRequestId } from '@/lib/aiRuns'
 
 export async function POST(request: NextRequest) {
   try {
@@ -229,7 +229,17 @@ export async function POST(request: NextRequest) {
     const aiStartedAt = Date.now()
     // ★ 用对象承载失败原因：回调内赋值，避免 TS 把 let 变量窄化成 null
     const aiRun: { failure: AiFailure | null } = { failure: null }
-    const aiReport = unlocked && userId && !aiBlocked ? await generateAILiunian(analyzable, luck, targetYear, { locale, onFailure: (f) => { aiRun.failure = f } }) : null
+    // ★ 2026-11-30：生成器异常也必须留痕并回退规则版（不得因异常跳过 ai_runs）。
+    let aiReport: Awaited<ReturnType<typeof generateAILiunian>> = null
+    if (aiAttempted) {
+      try {
+        aiReport = await generateAILiunian(analyzable, luck, targetYear, { locale, onFailure: (f) => { aiRun.failure = f } })
+      } catch (e) {
+        const detail = e instanceof Error ? e.message : String(e)
+        console.error('[liunian] AI 生成异常，回退规则版:', detail)
+        aiRun.failure = { code: 'unknown', detail, durationMs: Date.now() - aiStartedAt }
+      }
+    }
 
     // ★ free 层保留结构化岁运事实（试吃本意）；ai 在未解锁时为 null
     const ai = unlocked ? (aiReport || fallbackLiunianText(targetYear, target, liuYue, favorSets)) : null
@@ -295,7 +305,7 @@ export async function POST(request: NextRequest) {
         hits: aiReport ? [] : aiRun.failure?.hits ?? [],
         usage: aiReport?._usage ?? aiRun.failure?.usage ?? null,
         durationMs: aiReport ? Date.now() - aiStartedAt : aiRun.failure?.durationMs ?? Date.now() - aiStartedAt,
-        requestId: reportId
+        requestId: reportId ?? aiRequestId()
       })
     }
 
