@@ -17,6 +17,9 @@ const ALLOWED = new Set([
   'chart_paywall_click',
   // 站内视频嵌入 poster 点击（2026-11-21）
   'video_poster_click',
+  // 表单曝光 / 文章阅读深度（2026-11-30）
+  'form_view',
+  'article_scroll',
 ])
 
 function clipString(value: unknown, max: number): string | undefined {

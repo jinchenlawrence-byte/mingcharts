@@ -16,16 +16,124 @@ export type TrackName =
   | 'chart_paywall_click'
   // 站内视频嵌入（2026-11-21）：poster 点击，props 带 page_path/video_id/locale/slot
   | 'video_poster_click'
+  // 表单曝光（2026-11-30）：回答「表单在首屏但没被看到」还是「看到了没碰」
+  | 'form_view'
+  // 文章阅读深度（2026-11-30）：25/50/75/100%，props 带 pct/slug
+  | 'article_scroll'
 
 export interface TrackProps {
   /** 模块/商品等短标识，值必须是短字符串（服务端会限制长度） */
   [key: string]: string | number | boolean | undefined
 }
 
-const SID_KEY = 'ml_sid'
+const SID_KEY = 'ml_sid' // 旧版纯字符串，仅用于迁移
+const SESS_KEY = 'ml_sess' // { sid, at }，2026-11-30 起
 const TOUCH_KEY = 'ml_touch'
 const REF_KEY = 'ml_ref'
 const LANDING_KEY = 'ml_lp'
+/** 30 分钟无事件视为新会话；活跃会话每次上报都会续期 */
+const SESSION_IDLE_MS = 30 * 60 * 1000
+
+interface SessionRec {
+  sid: string
+  at: number
+}
+
+let lastPageView: { path: string; at: number } | null = null
+let pageViewCount = 0
+/** 隐私模式下 localStorage 不可用：至少保证同一页面内 sid 一致 */
+let memorySid = ''
+
+function newSid(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+function readSession(): SessionRec | null {
+  const local = safeLocal()
+  if (!local) return memorySid ? { sid: memorySid, at: Date.now() } : null
+  try {
+    const raw = local.getItem(SESS_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<SessionRec>
+      if (parsed && typeof parsed.sid === 'string' && parsed.sid && typeof parsed.at === 'number') {
+        return { sid: parsed.sid, at: parsed.at }
+      }
+    }
+    // 迁移旧版：沿用已有 sid，但把 at 设为现在，避免上线瞬间把所有活跃用户切开
+    const legacy = local.getItem(SID_KEY)
+    if (legacy) return { sid: legacy, at: Date.now() }
+  } catch {
+    // 缓存损坏：按无会话处理
+  }
+  return null
+}
+
+function writeSession(rec: SessionRec): void {
+  memorySid = rec.sid
+  const local = safeLocal()
+  if (!local) return
+  try {
+    local.setItem(SESS_KEY, JSON.stringify(rec))
+    // 迁移完成后不再保留旧键，避免隐私政策里的 storage 清单对不上
+    local.removeItem(SID_KEY)
+  } catch {
+    // 隐私模式：忽略
+  }
+}
+
+function clearFirstTouch(): void {
+  const session = safeSession()
+  if (!session) return
+  try {
+    session.removeItem(TOUCH_KEY)
+    session.removeItem(LANDING_KEY)
+  } catch {
+    // 隐私模式：忽略
+  }
+}
+
+/** 读取会话 id（不轮换）；不存在则新建 */
+export function sessionId(): string {
+  const existing = readSession()
+  if (existing) return existing.sid
+  const created = { sid: newSid(), at: Date.now() }
+  writeSession(created)
+  return created.sid
+}
+
+/**
+ * 会话边界（2026-11-30）：只在路由变化时调用。
+ * 超过 30 分钟没有事件就换新 sid，并清掉本次会话的首次触达/落地页，
+ * 否则跨天的 sid 会把两次访问粘成一条漏斗。
+ */
+export function ensureSession(): string {
+  const now = Date.now()
+  const existing = readSession()
+  if (!existing) {
+    const created = { sid: newSid(), at: now }
+    writeSession(created)
+    return created.sid
+  }
+  if (now - existing.at > SESSION_IDLE_MS) {
+    const created = { sid: newSid(), at: now }
+    writeSession(created)
+    clearFirstTouch()
+    return created.sid
+  }
+  existing.at = now
+  writeSession(existing)
+  return existing.sid
+}
+
+/** 每次上报续期，避免活跃会话被误判为空闲 */
+function touchSession(): void {
+  const existing = readSession()
+  if (!existing) return
+  existing.at = Date.now()
+  writeSession(existing)
+}
 
 function safeSession(): Storage | null {
   try {
@@ -43,24 +151,7 @@ function safeLocal(): Storage | null {
   }
 }
 
-/** 生成/复用会话 id：同标签页内持久，用于把多步行为串成一条漏斗 */
-export function sessionId(): string {
-  const local = safeLocal()
-  if (!local) return ''
-  let sid = local.getItem(SID_KEY)
-  if (!sid) {
-    sid =
-      typeof crypto !== 'undefined' && 'randomUUID' in crypto
-        ? crypto.randomUUID()
-        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
-    try {
-      local.setItem(SID_KEY, sid)
-    } catch {
-      return ''
-    }
-  }
-  return sid
-}
+
 
 interface Touch {
   source: string
@@ -155,6 +246,18 @@ function isLocalHost(hostname: string): boolean {
   return false
 }
 
+function navigationKind(): string {
+  if (pageViewCount > 0) return 'route'
+  try {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    const t = nav?.type
+    if (t === 'navigate' || t === 'reload' || t === 'back_forward' || t === 'prerender') return t
+  } catch {
+    // 老浏览器：退回 navigate
+  }
+  return 'navigate'
+}
+
 /** 上报一个事件（fire-and-forget，永不影响主流程） */
 export function track(name: TrackName, props?: TrackProps): void {
   if (typeof window === 'undefined') return
@@ -163,9 +266,21 @@ export function track(name: TrackName, props?: TrackProps): void {
   try {
     const sid = sessionId()
     if (!sid) return
+    let eventProps: TrackProps = props ?? {}
+    if (name === 'page_view') {
+      const path = window.location.pathname
+      const now = Date.now()
+      // 1 秒内同路径只记一次：去掉技术性重复（双触发/重定向），
+      // 但 3 秒以上的真实刷新/重进不合并。
+      if (lastPageView && lastPageView.path === path && now - lastPageView.at < 1000) return
+      lastPageView = { path, at: now }
+      eventProps = { ...eventProps, nav: navigationKind() }
+      pageViewCount++
+    }
+    touchSession()
     const touch = firstTouch(window.location.search)
     // 排盘提交自动带上首次落地页，避免每个调用点各传一遍（也保证历史调用点不改）
-    const finalProps: TrackProps = name === 'paipan_submit' ? { ...(props ?? {}), src: landingPath() } : (props ?? {})
+    const finalProps: TrackProps = name === 'paipan_submit' ? { ...eventProps, src: landingPath() } : eventProps
     const payload = JSON.stringify({
       name,
       sid,
