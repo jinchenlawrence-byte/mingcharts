@@ -224,7 +224,7 @@ console.log('—— ⑦B 只有真有英文版的页面才出 EN 入口 ——')
 // /tw/age、/tw/shengxiao/{属相}/age 反过来没有简体版。判定源是 src/app/tw 与 src/app/(zh)。
 console.log('—— ⑦C 繁/简入口只在目标语言真有页面时才渲染 ——')
 {
-  const { hasHantPage, hasHansPage } = await import('../src/lib/lang-switch.ts')
+  const { hasHantPage, hasHansPage, hantSwitchHref } = await import('../src/lib/lang-switch.ts')
   const hantCases = [
     ['/', true], ['/shengxiao/shu', true], ['/shengxiao/shu/2027', true], ['/partners', true],
     ['/liunian', true], ['/liunian/2028', true], ['/liunian/taisui-biao', true], ['/hemun/hour', true],
@@ -248,9 +248,28 @@ console.log('—— ⑦C 繁/简入口只在目标语言真有页面时才渲染
   }
 
   const sw = readFileSync('src/components/LangSwitcher.tsx', 'utf8')
-  assert(/hasHantPage\(pathname\)/.test(sw) && /hasHansPage\(pathname\)/.test(sw),
-    'LangSwitcher 的繁/简入口都走路由判定',
-    'LangSwitcher 仍有无条件渲染的繁/简入口（会指向 410 / 404）')
+  assert(/hantSwitchHref\(pathname\)/.test(sw) && /hasHansPage\(pathname\)/.test(sw) && /hasEnglishPage\(pathname\)/.test(sw),
+    'LangSwitcher 的繁/简/英入口都走路由判定',
+    'LangSwitcher 仍有无条件渲染的入口（会指向 410 / 404）')
+
+  // ★ 2026-12-19 回落规则：/bazi/* 繁体树整体不存在，但「繁體」不能藏 —— 回落 /tw。
+  //   只换链接目标，不新增路由/可抓 URL；EN 仍按是否有英文版判定（/bazi/* 仍是 null）。
+  const fallbackCases = [
+    ['/bazi', '/tw'],
+    ['/bazi/1990', '/tw'],
+    ['/bazi/1990/05', '/tw'],
+    ['/bazi/1990/05/15', '/tw'],
+  ]
+  for (const [p, want] of fallbackCases) {
+    assert(hantSwitchHref(p) === want, `${p} 的繁體回落到 ${want}`, `${p} 的繁體未回落到 ${want}（实际 ${hantSwitchHref(p)}）`)
+  }
+  const normalCases = [
+    ['/', '/tw'], ['/shengxiao/shu', '/tw/shengxiao/shu'], ['/pricing', '/tw/pricing'],
+    ['/partners', '/tw/partners'], ['/liunian/2028', '/tw/liunian/2028'],
+  ]
+  for (const [p, want] of normalCases) {
+    assert(hantSwitchHref(p) === want, `${p} 的繁體仍指向 ${want}`, `${p} 的繁體被回落规则误伤（实际 ${hantSwitchHref(p)}）`)
+  }
 
   // 牙口：繁/简清单必须与 src/app/tw、src/app/(zh) 同源，过期即红
   const genTw = await import('../scripts/gen-tw-routes.mjs')

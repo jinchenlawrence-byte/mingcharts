@@ -58,6 +58,18 @@ export function hasHansPage(pathname: string): boolean {
   return matchesAny(HANS_MATCHERS, target.length > 1 ? target.replace(/\/+$/, '') : '/')
 }
 
+/**
+ * 简体→繁体的切换目标；没有繁体对应页时返回 null（调用方就不渲染该入口）。
+ * ★ 2026-12-19 例外：/bazi/* 在繁体树整体不存在（proxy 对 /tw/bazi/** 一律 410，
+ *   入口 /tw/bazi 只 301 回 /tw）。这类页不能把繁体入口藏掉 —— 繁体用户落进来就无路可走，
+ *   所以「繁體」回落 /tw。只是换一个链接目标：不新增路由、不新增可抓 URL、不改 noindex/robots。
+ */
+export function hantSwitchHref(pathname: string): string | null {
+  if (!pathname) return null
+  if (hasHantPage(pathname)) return langSwitchHref(pathname, 'zh-Hant')
+  return /^\/bazi(\/|$)/.test(normalize(pathname)) ? '/tw' : null
+}
+
 export function langSwitchHref(pathname: string, target: SiteLang): string {
   if (pathname.startsWith('/en')) return pathForLang(pathname, target)
   if (target === 'en') return pathForLang(pathname, 'en')

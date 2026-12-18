@@ -10,7 +10,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LANG_COOKIE, type SiteLang } from '@/lib/lang'
-import { hasEnglishPage, hasHantPage, hasHansPage, langSwitchHref } from '@/lib/lang-switch'
+import { hasEnglishPage, hasHansPage, hantSwitchHref, langSwitchHref } from '@/lib/lang-switch'
 
 type Target = Exclude<SiteLang, 'en'> | 'en'
 
@@ -33,8 +33,11 @@ function remember(lang: Target) {
   document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`
 }
 
-function hrefFor(pathname: string, target: Target): string {
-  return langSwitchHref(pathname, target)
+/** 某个语言目标的可点地址；返回 null 表示目标语言没有对应页面，入口不渲染 */
+function hrefFor(pathname: string, target: Target): string | null {
+  if (target === 'zh-Hant') return hantSwitchHref(pathname)
+  if (target === 'en') return hasEnglishPage(pathname) ? langSwitchHref(pathname, 'en') : null
+  return hasHansPage(pathname) ? langSwitchHref(pathname, 'zh-Hans') : null
 }
 
 export default function LangSwitcher({
@@ -47,15 +50,17 @@ export default function LangSwitcher({
   const pathname = usePathname() || '/'
   // ★ 2026-12-19：目标语言没有对应页面就不渲染该入口（原先无条件三语，
   //   简中 70 条的 EN、/bazi/{年} 的「繁體」（/tw/bazi/** 是 410）都是死链）。
-  const targets = SWITCH_LABELS[locale].filter((t) =>
-    t.lang === 'en' ? hasEnglishPage(pathname) : t.lang === 'zh-Hant' ? hasHantPage(pathname) : hasHansPage(pathname),
-  )
+  //   ★ 例外：/bazi/* 的「繁體」不隐藏，回落 /tw（见 hantSwitchHref 注释）——繁体用户不能无路可走。
+  const targets = SWITCH_LABELS[locale].flatMap((t) => {
+    const href = hrefFor(pathname, t.lang)
+    return href ? [{ ...t, href }] : []
+  })
   return (
     <span className={className ?? 'shrink-0 whitespace-nowrap text-ink-light'}>
       {targets.map((t, i) => (
         <span key={t.lang}>
           {i > 0 && <span className="mx-1 opacity-40">/</span>}
-          <Link href={hrefFor(pathname, t.lang)} onClick={() => remember(t.lang)} className="hover:text-ink">
+          <Link href={t.href} onClick={() => remember(t.lang)} className="hover:text-ink">
             {/* 375px 下英文树两枚全称标签会把导航顶出视口（2026-11-05）：窄屏用单字，≥sm 保留全称 */}
             <span className="sm:hidden">{t.short}</span>
             <span className="hidden sm:inline">{t.label}</span>
