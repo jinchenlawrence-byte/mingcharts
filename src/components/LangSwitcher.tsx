@@ -10,7 +10,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LANG_COOKIE, type SiteLang } from '@/lib/lang'
-import { hasEnglishPage, langSwitchHref } from '@/lib/lang-switch'
+import { hasEnglishPage, hasHantPage, hasHansPage, langSwitchHref } from '@/lib/lang-switch'
 
 type Target = Exclude<SiteLang, 'en'> | 'en'
 
@@ -45,8 +45,11 @@ export default function LangSwitcher({
   className?: string
 }) {
   const pathname = usePathname() || '/'
-  // ★ 2026-12-19：英文树没有这一页时不渲染 EN 入口（原先是无条件三语，简体 70 条 URL 的 EN 是死链）。
-  const targets = SWITCH_LABELS[locale].filter((t) => t.lang !== 'en' || hasEnglishPage(pathname))
+  // ★ 2026-12-19：目标语言没有对应页面就不渲染该入口（原先无条件三语，
+  //   简中 70 条的 EN、/bazi/{年} 的「繁體」（/tw/bazi/** 是 410）都是死链）。
+  const targets = SWITCH_LABELS[locale].filter((t) =>
+    t.lang === 'en' ? hasEnglishPage(pathname) : t.lang === 'zh-Hant' ? hasHantPage(pathname) : hasHansPage(pathname),
+  )
   return (
     <span className={className ?? 'shrink-0 whitespace-nowrap text-ink-light'}>
       {targets.map((t, i) => (

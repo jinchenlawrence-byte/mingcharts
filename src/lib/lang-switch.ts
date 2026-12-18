@@ -8,6 +8,7 @@ import type { SiteLang } from './lang'
 import { pathForLang } from './lang'
 import { twinPath } from './hant'
 import { EN_ROUTE_PATTERNS } from './en-routes.generated'
+import { TW_ROUTE_PATTERNS, HANS_ROUTE_PATTERNS } from './locale-routes.generated'
 
 // ★ 2026-12-19：语言切换器不再无条件给三种语言的目标。
 //   英文树只镜像了一部分页面（src/app/en 的真实路由，见 en-routes.generated.ts），
@@ -15,6 +16,15 @@ import { EN_ROUTE_PATTERNS } from './en-routes.generated'
 //   判定源是「英文树的路由结构」本身，不是手写的页面类型白名单 —— 增删英文页后
 //   重跑 npm run gen:en-routes（npm run build 已内置）即自动跟随。
 const EN_MATCHERS = EN_ROUTE_PATTERNS.map((p) => new RegExp(p))
+const TW_MATCHERS = TW_ROUTE_PATTERNS.map((p) => new RegExp(p))
+const HANS_MATCHERS = HANS_ROUTE_PATTERNS.map((p) => new RegExp(p))
+
+const matchesAny = (matchers: RegExp[], path: string) => matchers.some((re) => re.test(path))
+
+function normalize(pathname: string): string {
+  const stripped = pathname.replace(/^\/(tw|en)(?=\/|$)/, '') || '/'
+  return stripped.length > 1 ? stripped.replace(/\/+$/, '') : '/'
+}
 
 /**
  * 该路径在英文树里是否有对应页面。
@@ -23,9 +33,29 @@ const EN_MATCHERS = EN_ROUTE_PATTERNS.map((p) => new RegExp(p))
  */
 export function hasEnglishPage(pathname: string): boolean {
   if (!pathname) return false
-  const stripped = pathname.replace(/^\/(tw|en)(?=\/|$)/, '') || '/'
-  const normalized = stripped.length > 1 ? stripped.replace(/\/+$/, '') : '/'
-  return EN_MATCHERS.some((re) => re.test(normalized))
+  return matchesAny(EN_MATCHERS, normalize(pathname))
+}
+
+/**
+ * 该路径在繁体树里是否有对应页面（用来决定「繁體」入口渲不渲染）。
+ * ★ 关键：/bazi/{年}[/{月}[/{日}]] 在繁体树里根本不存在，proxy 对 /tw/bazi/** 一律 410，
+ *   所以这些页不能再给出「繁體」入口。判定源是 src/app/tw 的真实路由（locale-routes.generated.ts）。
+ */
+export function hasHantPage(pathname: string): boolean {
+  if (!pathname) return false
+  // 与渲染出的 href 用同一个函数推导，避免「判定」和「链接」两套口径
+  const target = langSwitchHref(pathname, 'zh-Hant').replace(/^\/tw(?=\/|$)/, '') || '/'
+  return matchesAny(TW_MATCHERS, target.length > 1 ? target.replace(/\/+$/, '') : '/')
+}
+
+/**
+ * 该路径在简体树里是否有对应页面（用来决定「简体」入口渲不渲染）。
+ * 例：/tw/age、/tw/shengxiao/{属相}/age 没有简体版，就不该给「简体」链接。
+ */
+export function hasHansPage(pathname: string): boolean {
+  if (!pathname) return false
+  const target = langSwitchHref(pathname, 'zh-Hans')
+  return matchesAny(HANS_MATCHERS, target.length > 1 ? target.replace(/\/+$/, '') : '/')
 }
 
 export function langSwitchHref(pathname: string, target: SiteLang): string {

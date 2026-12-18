@@ -219,6 +219,49 @@ console.log('—— ⑦B 只有真有英文版的页面才出 EN 入口 ——')
     `生成文件已过期：缺 ${missing.slice(0, 3).join(', ')} → 跑 npm run gen:en-routes`)
 }
 
+// ---------- ⑦C 繁/简入口按「目标语言真实路由」自动判定（2026-12-19）----------
+// 起因：/bazi/{年} 的「繁體」原先无条件指向 /tw/bazi/{年}，而 proxy 对 /tw/bazi/** 一律 410；
+// /tw/age、/tw/shengxiao/{属相}/age 反过来没有简体版。判定源是 src/app/tw 与 src/app/(zh)。
+console.log('—— ⑦C 繁/简入口只在目标语言真有页面时才渲染 ——')
+{
+  const { hasHantPage, hasHansPage } = await import('../src/lib/lang-switch.ts')
+  const hantCases = [
+    ['/', true], ['/shengxiao/shu', true], ['/shengxiao/shu/2027', true], ['/partners', true],
+    ['/liunian', true], ['/liunian/2028', true], ['/liunian/taisui-biao', true], ['/hemun/hour', true],
+    ['/shensha/check', true], ['/daily', true], ['/tw/pricing', true],
+    ['/bazi', false], ['/bazi/1990', false], ['/bazi/1990/05', false], ['/bazi/1990/05/15', false],
+  ]
+  for (const [p, want] of hantCases) {
+    assert(hasHantPage(p) === want, `${p} 的繁體入口 = ${want}`, `${p} 的繁體判定错了：应为 ${want}`)
+  }
+  const hansCases = [
+    ['/tw', true], ['/tw/pricing', true], ['/tw/shengxiao/shu', true], ['/tw/liunian/2028', true],
+    ['/tw/article', true], ['/tw/partners', true],
+    ['/tw/age', false], ['/tw/age/69', false],
+    // ★ 已知边界（与 EN 同一口径）：判定是「路由形态存在」，不校验动态段取值。
+    //   /shengxiao/{属相}/age 会命中 /shengxiao/[animal]/[year] 的形态，故判 true；
+    //   实际渲染时 year='age' 走 notFound（404）。要收紧得校验取值，即回到白名单，故不做。
+    ['/tw/shengxiao/shu/age', true],
+  ]
+  for (const [p, want] of hansCases) {
+    assert(hasHansPage(p) === want, `${p} 的简体入口 = ${want}`, `${p} 的简体判定错了：应为 ${want}`)
+  }
+
+  const sw = readFileSync('src/components/LangSwitcher.tsx', 'utf8')
+  assert(/hasHantPage\(pathname\)/.test(sw) && /hasHansPage\(pathname\)/.test(sw),
+    'LangSwitcher 的繁/简入口都走路由判定',
+    'LangSwitcher 仍有无条件渲染的繁/简入口（会指向 410 / 404）')
+
+  // 牙口：繁/简清单必须与 src/app/tw、src/app/(zh) 同源，过期即红
+  const genTw = await import('../scripts/gen-tw-routes.mjs')
+  const locGen = readFileSync('src/lib/locale-routes.generated.ts', 'utf8')
+  const missTw = genTw.buildTwPatterns().filter((p) => !locGen.includes(`'${p}'`))
+  const missHans = genTw.buildHansPatterns().filter((p) => !locGen.includes(`'${p}'`))
+  assert(missTw.length === 0 && missHans.length === 0,
+    `locale-routes.generated 与 tw/(zh) 一致（${genTw.buildTwPatterns().length} + ${genTw.buildHansPatterns().length} 条）`,
+    `生成文件已过期：缺 ${[...missTw, ...missHans].slice(0, 3).join(', ')} → 跑 npm run gen:tw-routes`)
+}
+
   // ★ 2026-10-30：导航溢出必须有「还有更多」的视觉暗示
   //   起因：12 项在 1100px 下把「定价」挤出可视区，而滚动条被隐藏 →
   //   线上 HTML 里链接还在，但用户体感等于被删掉。

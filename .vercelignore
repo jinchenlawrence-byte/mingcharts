@@ -25,6 +25,8 @@ scripts/*
 # ★ 2026-12-19：build 命令前置了英文路由生成器（语言切换器据此判断要不要出 EN 入口），
 #   漏放行会让构建在 MODULE_NOT_FOUND 处直接失败（同日已踩过一次）。
 !scripts/gen-en-routes.mjs
+# ★ 2026-12-19：繁体/简体路由生成器同理（语言切换器的繁/简入口据此判定）。
+!scripts/gen-tw-routes.mjs
 .trae/
 .trae-cn/
 .vscode/
