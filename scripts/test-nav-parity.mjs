@@ -186,6 +186,39 @@ console.log('—— ⑦ 语言切换目标 ——')
   assert(!bad.includes('/tw/en'), `英文页切繁体不产出 /tw/en（实际 ${bad}）`)
 }
 
+// ---------- ⑦B EN 入口按「英文树真实路由」自动判定（2026-12-19）----------
+// 起因：切换器原先无条件给三语目标，简体 327 条可抓 URL 里有 70 条（61 个 /bazi/{年}
+// + /bazi + /partners、/liunian/2028 等）点 EN 落 404。判定必须来自 src/app/en 的路由结构。
+console.log('—— ⑦B 只有真有英文版的页面才出 EN 入口 ——')
+{
+  const { hasEnglishPage } = await import('../src/lib/lang-switch.ts')
+  const cases = [
+    ['/', true], ['/shengxiao', true], ['/shengxiao/shu', true], ['/shengxiao/shu/2027', true],
+    ['/tw/shengxiao/shu', true], ['/daily', true], ['/pricing', true], ['/article/shenme-shi-bazi', true],
+    ['/bazi', false], ['/bazi/1990', false], ['/bazi/1990/05', false], ['/bazi/1990/05/15', false],
+    ['/tw/bazi/1990', false],
+    ['/partners', false], ['/tw/partners', false],
+    ['/liunian/2028', false], ['/tw/liunian/2028', false], ['/liunian/taisui-biao', false],
+    ['/hemun/hour', false], ['/shensha', false], ['/shensha/check', false], ['/jieri', true],
+  ]
+  for (const [p, want] of cases) {
+    assert(hasEnglishPage(p) === want, `${p} → ${want}`, `${p} 的英文版判定错了：应为 ${want}`)
+  }
+
+  const sw = readFileSync('src/components/LangSwitcher.tsx', 'utf8')
+  assert(/hasEnglishPage\(pathname\)/.test(sw),
+    'LangSwitcher 用 hasEnglishPage 过滤 EN 入口',
+    'LangSwitcher 仍无条件渲染 EN 入口（会指向 404）')
+
+  // 牙口：清单必须由 src/app/en 实际路由生成；手改/过期都必须红
+  const gen = await import('../scripts/gen-en-routes.mjs')
+  const generated = readFileSync('src/lib/en-routes.generated.ts', 'utf8')
+  const missing = gen.buildPatterns().filter((p) => !generated.includes(`'${p}'`))
+  assert(missing.length === 0,
+    `en-routes.generated 与 src/app/en 一致（${gen.buildPatterns().length} 条）`,
+    `生成文件已过期：缺 ${missing.slice(0, 3).join(', ')} → 跑 npm run gen:en-routes`)
+}
+
   // ★ 2026-10-30：导航溢出必须有「还有更多」的视觉暗示
   //   起因：12 项在 1100px 下把「定价」挤出可视区，而滚动条被隐藏 →
   //   线上 HTML 里链接还在，但用户体感等于被删掉。
