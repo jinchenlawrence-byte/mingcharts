@@ -71,7 +71,7 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
   return (
     <nav
       aria-label={NAV_ARIA[locale]}
-      className="sticky top-3 z-50 mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-[1240px] items-center justify-between gap-2 rounded-full border border-ink/10 bg-white/90 py-2 pl-3 pr-2 shadow-[var(--sh-2)] backdrop-blur-md sm:gap-3 sm:pl-5"
+      className="sticky top-3 z-50 mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-[1240px] items-center justify-between gap-2 rounded-full border border-ink/10 bg-[var(--hw-surface)] py-2 pl-3 pr-2 shadow-[var(--sh-2)] backdrop-blur-md sm:gap-3 sm:pl-5"
     >
       <Link
         href={pathForLang('/', locale)}
@@ -95,7 +95,7 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
               onClick={() => setOpen((v) => !v)}
               aria-haspopup="menu"
               aria-expanded={open}
-              className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-white px-3 py-1.5 text-[13px] font-medium text-ink/70 transition-colors hover:border-ink/25 hover:text-ink sm:text-[15px]"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-ink/10 bg-[var(--hw-surface)] px-3 py-1.5 text-[13px] font-medium text-ink/70 transition-colors hover:border-ink/25 hover:text-ink sm:text-[15px]"
             >
               {ACCOUNT_BUTTON[locale]}
               <svg
@@ -110,7 +110,7 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
               role="menu"
               className={
                 open
-                  ? 'absolute right-0 top-full z-50 mt-2 w-[212px] rounded-2xl border border-ink/10 bg-white py-1.5 shadow-[var(--sh-3)]'
+                  ? 'absolute right-0 top-full z-50 mt-2 w-[212px] rounded-2xl border border-ink/10 bg-[var(--hw-surface)] py-1.5 shadow-[var(--sh-3)]'
                   : 'hidden'
               }
             >
@@ -140,7 +140,8 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
         ) : (
           <Link
             href={pathForLang('/auth', locale)}
-            className="shrink-0 rounded-full bg-ink px-3.5 py-2 text-[13px] font-bold text-white transition hover:brightness-110 sm:px-5 sm:text-[15px]"
+            className="shrink-0 rounded-full px-3.5 py-2 text-[13px] font-bold transition hover:brightness-110 sm:px-5 sm:text-[15px]"
+            style={{ background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-fg)' }}
           >
             {AUTH_LABEL[locale]}
           </Link>

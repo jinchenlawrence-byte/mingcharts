@@ -517,8 +517,10 @@ h1, h2, h3, .font-serif-sc {
   border: 1.5px solid transparent;
 }
 .hw-seg input:checked + span {
-  background: var(--hw-ink);
-  color: #fff;
+  /* ★ 2026-12-19：原来写死 background: var(--hw-ink) + color:#fff，暗色下 --hw-ink 变浅 → 白字压浅底不可读。
+     改用按钮令牌：亮色 = 深底白字（与改前一致），暗色 = 紫底白字。 */
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-fg);
 }
 .hw-seg input:focus-visible + span {
   outline: 3px solid var(--hw-water);

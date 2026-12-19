@@ -41,7 +41,7 @@ export default function LangPromptBar() {
   return (
     <div
       data-lang-prompt="1"
-      className="border-b border-gold/15 bg-white/90 text-ink"
+      className="border-b border-gold/15 bg-[var(--hw-surface)] text-ink"
     >
       <div className="hw-wrap flex flex-wrap items-center justify-between gap-2 py-2 text-xs sm:text-sm">
         <p className="text-ink-light">
