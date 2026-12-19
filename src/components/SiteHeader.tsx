@@ -17,7 +17,7 @@ import { getSupabase } from '@/lib/supabase'
 import { BRAND_DOTS } from '@/lib/visual-tokens'
 import type { SiteLang } from '@/lib/lang'
 import { pathForLang } from '@/lib/lang'
-import { itemsFor, hrefFor, ACCOUNT_ITEMS, BRAND, NAV_ARIA, AUTH_LABEL, ACCOUNT_BUTTON, SIGN_OUT_LABEL } from '@/lib/site-nav'
+import { itemsFor, hrefFor, ACCOUNT_ITEMS, BRAND, NAV_ARIA, AUTH_LABEL, ACCOUNT_BUTTON, SIGN_OUT_LABEL, primaryNav, moreNav } from '@/lib/site-nav'
 import SiteNav from '@/components/SiteNav'
 import LangSwitcher from '@/components/LangSwitcher'
 
@@ -28,7 +28,12 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
   const router = useRouter()
   const [email, setEmail] = useState<string | null>(null)
   const [open, setOpen] = useState(false)
+  // ★ 2026-12-19 M1：<sm 用抽屉替代整条导航（390 下整条放不下，登录被挤出屏）
+  const [drawer, setDrawer] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null)
+  const drawerBtnRef = useRef<HTMLButtonElement>(null)
+  const drawerFirstRef = useRef<HTMLAnchorElement>(null)
 
   useEffect(() => {
     const supabase = getSupabase()
@@ -60,6 +65,29 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
     }
   }, [open])
 
+  // 抽屉：Esc / 点外部关闭，打开时把焦点移到第一项，关闭时还给按钮
+  useEffect(() => {
+    if (!drawer) return
+    drawerFirstRef.current?.focus()
+    const onDown = (e: MouseEvent) => {
+      if (drawerRef.current && !drawerRef.current.contains(e.target as Node)) setDrawer(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDrawer(false)
+        drawerBtnRef.current?.focus()
+      }
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [drawer])
+
   const handleLogout = async () => {
     setOpen(false)
     await getSupabase().auth.signOut()
@@ -67,6 +95,7 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
   }
 
   const accountItems = itemsFor(locale, ACCOUNT_ITEMS)
+  const navItems = [...primaryNav(locale), ...moreNav(locale)]
 
   return (
     <nav
@@ -85,9 +114,12 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
         </span>
       </Link>
       <div className="flex min-w-0 flex-1 items-center justify-start gap-2 sm:gap-3">
-        <SiteNav locale={locale} />
-        {/* 语言切换固定在工具行之外，移动端横向滚动时仍始终可见 */}
-        <LangSwitcher locale={locale} className="shrink-0 whitespace-nowrap text-ink/70 transition-colors hover:text-ink" />
+        {/* ★ M1：<sm 由抽屉承载整条导航，桌面端行为不变 */}
+        <div className="hidden min-w-0 items-center sm:flex">
+          <SiteNav locale={locale} />
+        </div>
+        {/* 语言切换固定在工具行之外，移动端横向滚动时仍始终可见（<sm 收进抽屉） */}
+        <LangSwitcher locale={locale} className="hidden shrink-0 whitespace-nowrap text-ink/70 transition-colors hover:text-ink sm:inline" />
         {email ? (
           <div ref={menuRef} className="relative shrink-0">
             <button
@@ -147,6 +179,91 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
           </Link>
         )}
       </div>
+      <button
+        ref={drawerBtnRef}
+        type="button"
+        onClick={() => setDrawer(true)}
+        aria-expanded={drawer}
+        aria-controls="mobile-nav-drawer"
+        aria-label={`${NAV_ARIA[locale]} · 菜单`}
+        className="shrink-0 rounded-full border border-ink/10 px-3 py-2 text-[13px] font-medium text-ink/70 transition-colors hover:text-ink sm:hidden"
+      >
+        菜单
+      </button>
+
+      {drawer && (
+        <div className="fixed inset-0 z-[60] bg-black/40 sm:hidden">
+          <div
+            id="mobile-nav-drawer"
+            ref={drawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={NAV_ARIA[locale]}
+            className="absolute right-3 top-3 max-h-[calc(100vh-24px)] w-[min(320px,calc(100vw-24px))] overflow-y-auto rounded-2xl border border-ink/10 bg-[var(--hw-surface)] p-3 shadow-[var(--sh-3)]"
+          >
+            <div className="mb-2 flex items-center justify-between px-1">
+              <span className="font-serif-sc text-[15px] font-black text-ink">{BRAND[locale]}</span>
+              <button
+                type="button"
+                onClick={() => { setDrawer(false); drawerBtnRef.current?.focus() }}
+                aria-label="关闭菜单"
+                className="rounded-full px-2 py-1 text-[13px] text-ink/70 transition-colors hover:text-ink"
+              >
+                ✕
+              </button>
+            </div>
+            <nav aria-label={NAV_ARIA[locale]} className="flex flex-col">
+              {navItems.map((item, i) => (
+                <Link
+                  key={item.path}
+                  ref={i === 0 ? drawerFirstRef : undefined}
+                  href={hrefFor(item, locale)}
+                  onClick={() => setDrawer(false)}
+                  className="rounded-lg px-2 py-2 text-[14px] text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink"
+                >
+                  {item.label[locale]}
+                </Link>
+              ))}
+            </nav>
+            <div className="my-2 h-px bg-ink/10" />
+            <div className="px-2 py-1">
+              <LangSwitcher locale={locale} />
+            </div>
+            <div className="my-2 h-px bg-ink/10" />
+            {email ? (
+              <div>
+                <p className="truncate px-2 pb-1 text-[12px] text-ink/60">{email}</p>
+                {accountItems.map((item) => (
+                  <Link
+                    key={item.path}
+                    href={hrefFor(item, locale)}
+                    onClick={() => setDrawer(false)}
+                    className="block rounded-lg px-2 py-2 text-[14px] text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink"
+                  >
+                    {item.label[locale]}
+                  </Link>
+                ))}
+                <button
+                  type="button"
+                  onClick={async () => { setDrawer(false); await handleLogout() }}
+                  className="block w-full rounded-lg px-2 py-2 text-left text-[14px] text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink"
+                >
+                  {SIGN_OUT_LABEL[locale]}
+                </button>
+              </div>
+            ) : (
+              <Link
+                href={pathForLang('/auth', locale)}
+                onClick={() => setDrawer(false)}
+                className="block rounded-full px-3.5 py-2.5 text-center text-[14px] font-bold"
+                style={{ background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-fg)' }}
+              >
+                {AUTH_LABEL[locale]}
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
     </nav>
   )
 }

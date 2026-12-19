@@ -73,7 +73,7 @@ export default function SiteNav({ locale }: { locale: SiteLang }) {
           {open && (
             <div
               role="menu"
-              className="absolute right-0 top-full z-50 mt-2 min-w-[150px] rounded-xl border border-ink/10 bg-white py-1 shadow-[var(--sh-2)]"
+              className="absolute right-0 top-full z-50 mt-2 min-w-[150px] rounded-xl border border-ink/10 bg-[var(--hw-surface)] py-1 shadow-[var(--sh-2)]"
             >
               {more.map((item) => (
                 <Link
