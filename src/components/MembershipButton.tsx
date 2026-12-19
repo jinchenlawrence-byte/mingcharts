@@ -137,7 +137,7 @@ export default function MembershipButton({
         disabled={loading || done || !agreed}
         className={
           className ||
-          'w-full bg-amber-600 text-white py-2.5 rounded-md font-semibold hover:bg-amber-700 transition disabled:opacity-60 disabled:cursor-not-allowed'
+          'w-full bg-amber-700 text-white py-2.5 rounded-md font-semibold hover:bg-amber-700 transition disabled:opacity-60 disabled:cursor-not-allowed'
         }
       >
         {loading

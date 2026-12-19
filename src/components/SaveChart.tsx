@@ -1,4 +1,4 @@
-﻿'use client'
+﻿﻿'use client'
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -64,7 +64,7 @@ export default function SaveChart({ locale = 'zh-Hans' }: { locale?: SiteLang })
       <button
         onClick={handleSave}
         disabled={status === 'saving' || status === 'saved'}
-        className="bg-amber-600 text-white px-6 py-2.5 rounded-md font-semibold hover:bg-amber-700 transition disabled:opacity-50"
+        className="bg-amber-700 text-white px-6 py-2.5 rounded-md font-semibold hover:bg-amber-700 transition disabled:opacity-50"
       >
         {status === 'saving' ? L('保存中...') : status === 'saved' ? L('已保存 ✓') : L('保存此命盘')}
       </button>

@@ -1,4 +1,4 @@
-﻿'use client'
+﻿﻿'use client'
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
@@ -67,7 +67,7 @@ export default function PersonalDailySection({ zone, locale = 'zh-Hans' }: { zon
           {L('登录并保存命盘后，日运会结合你的日主与日支给出专属一省。')}
         </p>
         <div className="flex justify-center gap-3">
-          <Link href={`${prefix}/auth`} className="bg-amber-600 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-amber-700 transition">{L('去登录')}</Link>
+          <Link href={`${prefix}/auth`} className="bg-amber-700 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-amber-700 transition">{L('去登录')}</Link>
           <Link href={`${prefix}/`} className="bg-white text-ink/70 ring-1 ring-amber-200 px-5 py-2 rounded-full text-sm font-semibold hover:bg-gold/5 transition">{L('去排盘')}</Link>
         </div>
       </div>
@@ -80,7 +80,7 @@ export default function PersonalDailySection({ zone, locale = 'zh-Hans' }: { zon
       <div className="mt-8 rounded-xl bg-gold/5/60 ring-1 ring-amber-100 p-6 text-center">
         <p className="text-ink font-semibold mb-1">{L('对【你】而言的日运')}</p>
         <p className="text-sm text-ink-light mb-4">{L('保存一个命盘后即可解锁个性化日运。')}</p>
-        <Link href={`${prefix}/`} className="inline-block bg-amber-600 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-amber-700 transition">{L('去排盘')}</Link>
+        <Link href={`${prefix}/`} className="inline-block bg-amber-700 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-amber-700 transition">{L('去排盘')}</Link>
       </div>
     )
   }
@@ -91,7 +91,7 @@ export default function PersonalDailySection({ zone, locale = 'zh-Hans' }: { zon
       <div className="mt-8 rounded-xl bg-gold/5/60 ring-1 ring-amber-100 p-6 text-center">
         <p className="text-ink font-semibold mb-1">{L('对【你】而言的日运')}</p>
         <p className="text-sm text-ink-light mb-4">{L('个性化日运为会员权益，会员上线后开放查看。')}</p>
-        <Link href={`${prefix}/pricing`} className="inline-block bg-amber-600 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-amber-700 transition">{L('了解会员')}</Link>
+        <Link href={`${prefix}/pricing`} className="inline-block bg-amber-700 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-amber-700 transition">{L('了解会员')}</Link>
       </div>
     )
   }

@@ -116,7 +116,7 @@ export default function DemoFatebookPage() {
             <div key={spec.key} className="hw-c-box">
               <div className="flex items-center gap-2 mb-2">
                 <h2 className="font-semibold text-ink">{spec.name}</h2>
-                <span className={`text-[11px] px-2 py-0.5 rounded ${isFull ? 'bg-amber-600 text-white' : 'bg-paper-dark/40 text-ink-light'}`}>
+                <span className={`text-[11px] px-2 py-0.5 rounded ${isFull ? 'bg-amber-700 text-white' : 'bg-paper-dark/40 text-ink-light'}`}>
                   {isFull ? '完整展示' : '摘要 · 完整版约数倍篇幅'}
                 </span>
               </div>

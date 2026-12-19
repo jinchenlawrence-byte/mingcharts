@@ -1,4 +1,4 @@
-﻿'use client'
+﻿﻿'use client'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -167,7 +167,7 @@ export default function BirthForm({ ctaText = '开始排盘', className = '', lo
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-amber-600 text-white py-3 rounded-md font-semibold hover:bg-amber-700 transition disabled:opacity-50"
+        className="w-full bg-amber-700 text-white py-3 rounded-md font-semibold hover:bg-amber-700 transition disabled:opacity-50"
       >
         {loading ? L('排盘中...') : L(ctaText)}
       </button>

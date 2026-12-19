@@ -1,4 +1,4 @@
-﻿'use client'
+﻿﻿'use client'
 
 // 通用日签分享卡：纯前端 canvas 绘制＋导出 PNG，带产品标识（HANDOFF §4.3，免费获客层）。
 import { useState } from 'react'
@@ -131,7 +131,7 @@ export default function DailyShareCard(props: Props) {
         type="button"
         onClick={draw}
         disabled={busy}
-        className="inline-block bg-amber-600 text-white px-6 py-2.5 rounded-full font-semibold hover:bg-amber-700 transition disabled:opacity-60"
+        className="inline-block bg-amber-700 text-white px-6 py-2.5 rounded-full font-semibold hover:bg-amber-700 transition disabled:opacity-60"
       >
         {busy ? L('绘制中…') : L('生成分享图')}
       </button>

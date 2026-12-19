@@ -1,4 +1,4 @@
-﻿'use client'
+﻿﻿'use client'
 
 // 紫微结果渲染（生成页与 /reports/[id] 回看页共用）
 // 纯展示组件：数据进来渲染，宫位选中交互 state 内聚于此
@@ -250,10 +250,13 @@ export default function ZiweiResultView({ data, onRegen, regenBusy, locale = 'zh
                 </div>
                 <div className="mt-0.5 flex flex-wrap gap-0.5">
                   {isMing && <span className="text-[9px] bg-cinnabar text-white px-1 rounded">{isEn ? EN.badgeLife : L('命')}</span>}
-                  {p.isBodyPalace && <span className="text-[9px] bg-indigo-500 text-white px-1 rounded">{isEn ? EN.badgeBody : L('身')}</span>}
-                  {isDecadal && <span className="text-[9px] bg-gold/50 text-white px-1 rounded">{isEn ? EN.badgeDecade : L('大限')}</span>}
-                  {isYearly && <span className="text-[9px] bg-green-600 text-white px-1 rounded">{isEn ? EN.badgeAnnual : L('流年')}</span>}
-                  {isXiaoxian && <span className="text-[9px] bg-paper-dark/300 text-white px-1 rounded">{isEn ? EN.badgeMinor : L('小限')}</span>}
+                  {p.isBodyPalace && <span className="text-[9px] bg-indigo-600 text-white px-1 rounded">{isEn ? EN.badgeBody : L('身')}</span>}
+                  {/* ★ 2026-12-19：原 bg-gold/50 + 白字（实测 1.67:1），50% 金底太浅；改实金底 + 深字：亮 5.04 / 暗 7.9 */}
+                  {isDecadal && <span className="text-[9px] bg-gold text-[#1b1838] px-1 rounded">{isEn ? EN.badgeDecade : L('大限')}</span>}
+                  {isYearly && <span className="text-[9px] bg-green-700 text-white px-1 rounded">{isEn ? EN.badgeAnnual : L('流年')}</span>}
+                  {/* ★ 2026-12-19：原 bg-paper-dark/300 是非法透明度档（类不生效）→ 白字压白卡（1.07:1）；
+                      改为反色底 bg-ink + hw-bg 字：亮 12.00 / 暗 15.62 */}
+                  {isXiaoxian && <span className="text-[9px] bg-ink text-[var(--hw-bg)] px-1 rounded">{isEn ? EN.badgeMinor : L('小限')}</span>}
                 </div>
               </button>
             )

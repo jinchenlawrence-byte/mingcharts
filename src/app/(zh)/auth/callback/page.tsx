@@ -90,7 +90,7 @@ function CallbackInner() {
         <p className="text-sm text-ink/70 text-center mb-6">{error}</p>
         <Link
           href="/auth"
-          className="w-full block text-center bg-amber-600 text-white py-2 rounded-md font-semibold hover:bg-amber-700 transition"
+          className="w-full block text-center bg-amber-700 text-white py-2 rounded-md font-semibold hover:bg-amber-700 transition"
         >
           返回登录页
         </Link>

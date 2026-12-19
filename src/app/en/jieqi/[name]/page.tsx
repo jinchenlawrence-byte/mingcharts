@@ -36,9 +36,9 @@ export async function generateMetadata({
 }
 
 const SEASON_ACCENT: Record<JieQiSeasonEn, { bg: string; light: string }> = {
-  Spring: { bg: 'bg-green-600', light: 'bg-green-50 border-green-200 text-green-700' },
+  Spring: { bg: 'bg-green-700', light: 'bg-green-50 border-green-200 text-green-700' },
   Summer: { bg: 'bg-red-600', light: 'bg-red-50 border-red-200 text-red-700' },
-  Autumn: { bg: 'bg-amber-600', light: 'bg-amber-50 border-amber-200 text-amber-700' },
+  Autumn: { bg: 'bg-amber-700', light: 'bg-amber-50 border-amber-200 text-amber-700' },
   Winter: { bg: 'bg-blue-600', light: 'bg-blue-50 border-blue-200 text-blue-700' },
 }
 

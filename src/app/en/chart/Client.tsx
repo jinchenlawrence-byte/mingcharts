@@ -361,7 +361,7 @@ export default function EnChartClient() {
                           {c.pillars.year} {c.pillars.month} {c.pillars.day} {c.pillars.hour}
                         </span>
                         {c.exact && (
-                          <span className="text-xs bg-amber-600 text-white px-2 py-0.5 rounded">Same four pillars</span>
+                          <span className="text-xs bg-amber-700 text-white px-2 py-0.5 rounded">Same four pillars</span>
                         )}
                         <span className="text-xs text-ink-light ml-auto">{c.source}</span>
                       </div>

@@ -24,9 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<{ name: str
 }
 
 const SEASON_ACCENT = {
-  '春': { bg: 'bg-green-600', light: 'bg-green-50 border-green-200 text-green-700' },
+  '春': { bg: 'bg-green-700', light: 'bg-green-50 border-green-200 text-green-700' },
   '夏': { bg: 'bg-red-600', light: 'bg-red-50 border-red-200 text-red-700' },
-  '秋': { bg: 'bg-amber-600', light: 'bg-gold/5 border-gold/20 text-ink/70' },
+  '秋': { bg: 'bg-amber-700', light: 'bg-gold/5 border-gold/20 text-ink/70' },
   '冬': { bg: 'bg-blue-600', light: 'bg-blue-50 border-blue-200 text-blue-700' }
 } as const
 
