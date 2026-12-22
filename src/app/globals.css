@@ -622,25 +622,40 @@ h1, h2, h3, .font-serif-sc {
   font-size: clamp(30px, 6vw, 60px);
   line-height: 1;
 }
-.hw-wood {
+/* ★ 2026-12-22 对比度修复：这五个色块类同时被首页 bento 卡挂在 <a> 上，
+   而 .hw-page a { color: inherit }(0,1,1) 会压过单类 (0,1,0) ——
+   暗色下字色继承 --hw-ink(#ececf6) 浅色，与浅底同亮（「運」/「方」实测 1.18:1）。
+   把链接形态并列进选择器，让「底色+字色」成对生效；色值一律不变。
+   护栏见 scripts/check-contrast.mjs 2d 节。 */
+.hw-wood,
+.hw-page a.hw-wood {
   background: var(--hw-wood);
   color: #07281c;
 }
-.hw-fire {
+.hw-fire,
+.hw-page a.hw-fire {
   background: var(--hw-fire);
   color: #3a0a05;
 }
-.hw-earth {
+.hw-earth,
+.hw-page a.hw-earth {
   background: var(--hw-earth);
   color: #3a2800;
 }
-.hw-metal {
+.hw-metal,
+.hw-page a.hw-metal {
   background: var(--hw-metal);
   color: #1b1838;
 }
-.hw-water {
+.hw-water,
+.hw-page a.hw-water {
   background: var(--hw-water);
   color: #fff;
+}
+/* ★ 2026-12-22：首页「命」卡描述行沿用 .hw-card p 的 0.85 透明，白字@85% 压 #3a66ff 只有 3.80:1，
+   不满 4.5；水德底色是全站最亮的那档饱和色（白字本身 4.64:1 也只是刚过线），故该卡描述不降透明度。 */
+.hw-page a.hw-water p {
+  opacity: 1;
 }
 @keyframes hw-drop {
   from {
@@ -784,6 +799,14 @@ h1, h2, h3, .font-serif-sc {
 }
 .hw-b6 .hw-z {
   font-size: var(--fs-3xl);
+}
+/* ★ 2026-12-22 字号一致性：网格断点下 b6 卡与 b2–b4 同为 196px 高，但大字仍是 40px，
+   只占卡高 20.4%（b2–b4 为 28.6%），看上去比同排卡小一号 —— 对齐到同一基准 56px。
+   单列（<760px）时 b6 卡高 138px、占 29.1%，与其余卡齐平，故不动。 */
+@media (min-width: 760px) {
+  .hw-b6 .hw-z {
+    font-size: 56px;
+  }
 }
 .hw-sample {
   background: var(--hw-surface);

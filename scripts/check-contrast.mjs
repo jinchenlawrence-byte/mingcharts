@@ -285,6 +285,94 @@ for (const el of ELEMENTS) {
   }
 }
 
+// ── 2d. hw-* 五行色块类：底色 × 字色（亮/暗两套）+「链接形态必须并列」──
+// ★ 2026-12-22（用户实测：暗色首页「運」「方」两卡字与底色几乎同亮，1.18:1）：
+//   根因不在色值，而在层叠 —— `.hw-page a { color: inherit }`(0,1,1) 压过
+//   `.hw-metal { color: #1b1838 }`(0,1,0)，字色退回 `--hw-ink`：亮色下恰好是深色所以看不出来，
+//   暗色下变成 #ececf6 浅色 → 白字压浅灰卡。旧的两道闸门都漏：
+//   check-contrast 只校验「令牌对」，check-hardcoded-contrast 只扫 tsx 里的 Tailwind 固定色板；
+//   而这里的底色在 CSS 单类里、字色是硬编码、失效点又是 CSS 层叠，两边都不在面上。
+//   本节补上：解析 globals.css 中「同时给 background 与 color」的五行色块类，
+//   ① 按亮/暗两套令牌复算实际比值 ≥4.5；
+//   ② 该类一旦被 <a> 承载（含 `hw-${...}` 动态拼类），选择器里必须并列 `.hw-page a.<类>`
+//      且字色与类本身一致 —— 否则继承色会静默覆盖，肉眼只在暗色下暴露。
+function resolveAny(raw, tokens) {
+  const v = raw.trim()
+  const m = v.match(/^var\(--([\w-]+)\)$/)
+  return m ? resolveColor(m[1], tokens) : /^#[0-9a-fA-F]{3,6}$/.test(v) ? v : null
+}
+
+{
+  const cssNoComment = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const blocks = [...cssNoComment.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+    selectors: m[1].split(',').map((s) => s.trim()).filter(Boolean),
+    body: m[2],
+  }))
+  const paletteClasses = new Map() // name → { bg, fg, anchorFgs: string[] }
+  for (const { selectors, body } of blocks) {
+    const bgRaw = body.match(/(?:^|;|\s)background:\s*([^;]+);/)?.[1]?.trim()
+    const fgRaw = body.match(/(?:^|;|\s)color:\s*([^;]+);/)?.[1]?.trim()
+    if (!fgRaw) continue
+    const name = bgRaw?.match(/^var\(--hw-([a-z]+)\)$/)?.[1]
+    if (!name) continue
+    if (!paletteClasses.has(name)) paletteClasses.set(name, { bg: bgRaw, fg: null, anchorFgs: [] })
+    const entry = paletteClasses.get(name)
+    if (selectors.includes(`.hw-${name}`)) entry.fg ??= fgRaw
+    if (selectors.includes(`.hw-page a.hw-${name}`)) entry.anchorFgs.push(fgRaw)
+  }
+  // 只认「类名 == 令牌名」的色块类（.hw-wood → --hw-wood）；其余只是借用背景令牌的普通类，跳过
+  for (const [name, entry] of [...paletteClasses]) {
+    if (!entry.fg) paletteClasses.delete(name)
+  }
+
+  // 该类是否被 <a> 承载：显式写在 <a>/<Link> 行上，或用 `hw-${...}` 动态拼（无法静态判定具体值 → 全量要求）
+  const tsxFiles = walk(path.join(ROOT, 'src'))
+  let dynamicOnAnchor = false
+  const explicitOnAnchor = new Set()
+  for (const file of tsxFiles) {
+    for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
+      const isAnchor = /<(a|Link)\b/.test(line)
+      if (isAnchor && /hw-\$\{/.test(line)) dynamicOnAnchor = true
+      if (!isAnchor) continue
+      for (const m of line.matchAll(/hw-(wood|fire|earth|metal|water)\b/g)) explicitOnAnchor.add(m[1])
+    }
+  }
+
+  const mergedLight = { ...light }
+  const mergedDark = { ...light, ...(darkTokens || {}) }
+  for (const [name, entry] of paletteClasses) {
+    const bgLight = resolveColor(`hw-${name}`, mergedLight)
+    const bgDark = resolveColor(`hw-${name}`, mergedDark)
+    const fg = entry.fg ? resolveAny(entry.fg, mergedLight) : null
+    if (!bgLight || !bgDark || !fg) {
+      failures.push(`[色块 ${name}] 无法解析底色/字色（bg=${bgLight || '?'} / fg=${entry.fg || '?'}）`)
+      continue
+    }
+    for (const [mode, bg] of [['亮色', bgLight], ['暗色', bgDark]]) {
+      const ratio = contrast(fg, bg)
+      checked++
+      const ok = ratio >= 4.5
+      console.log(`[色块 ${name}·${mode}] ${fg} on ${bg}  ${ratio.toFixed(2)}:1  ${ok ? 'PASS' : 'FAIL'} (need 4.5:1)`)
+      if (!ok) failures.push(`[色块 ${name}·${mode}] ${ratio.toFixed(2)}:1 < 4.5:1`)
+    }
+    if (!(dynamicOnAnchor || explicitOnAnchor.has(name))) continue
+    if (!entry.anchorFgs.length) {
+      failures.push(
+        `.hw-${name} 被 <a> 承载却缺 \`.hw-page a.hw-${name}\`：.hw-page a{color:inherit} 会静默吞掉字色（暗色下字与底色同亮）`,
+      )
+      continue
+    }
+    for (const raw of entry.anchorFgs) {
+      const anchorFg = resolveAny(raw, mergedLight)
+      if (!anchorFg || anchorFg.toLowerCase() !== fg.toLowerCase()) {
+        failures.push(`.hw-${name} 的链接形态字色 ${raw}（${anchorFg || '无法解析'}）与类本身 ${fg} 不一致`)
+      }
+    }
+  }
+  console.log(`色块类（底色×字色·亮暗）: ${paletteClasses.size} 个`)
+}
+
+
 // ── 3. 源码扫描：低对比写法与错误正文色不得回潮 ──
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

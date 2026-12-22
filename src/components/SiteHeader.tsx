@@ -232,7 +232,7 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
             <div className="my-2 h-px bg-ink/10" />
             {email ? (
               <div>
-                <p className="truncate px-2 pb-1 text-[12px] text-ink/60">{email}</p>
+                <p className="truncate px-2 pb-1 text-[12px] text-ink/70">{email}</p>
                 {accountItems.map((item) => (
                   <Link
                     key={item.path}
