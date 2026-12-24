@@ -42,7 +42,7 @@ export default async function Page({ searchParams }: Props) {
         {check.ok && check.payload ? (
           <HemunShareCard payload={check.payload} locale="zh-Hans" />
         ) : (
-          <div className="rounded-xl border border-gold/20 bg-white px-5 py-8 text-center">
+          <div className="rounded-xl border border-gold/20 bg-hw-surface px-5 py-8 text-center">
             <p className="text-ink mb-1">{check.reason ?? '链接无效'}</p>
             <p className="text-xs text-ink-light mb-4">分享链接有效期为 30 天。</p>
             <Link href="/hemun" className="text-sm underline underline-offset-4">看自己的合婚 ›</Link>

@@ -155,7 +155,7 @@ export default function AccountPage() {
                     type="button"
                     onClick={handleLogout}
                     disabled={loggingOut}
-                    className="mx-auto block w-full max-w-[420px] rounded-full border border-ink/20 bg-white px-6 py-3 text-[15px] font-bold text-ink/70 transition-colors hover:border-ink/45 hover:text-ink disabled:opacity-60"
+                    className="mx-auto block w-full max-w-[420px] rounded-full border border-ink/20 bg-hw-surface px-6 py-3 text-[15px] font-bold text-ink/70 transition-colors hover:border-ink/45 hover:text-ink disabled:opacity-60"
                   >
                     {loggingOut ? '正在退出…' : '退出登录'}
                   </button>

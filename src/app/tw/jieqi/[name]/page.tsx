@@ -99,7 +99,7 @@ export default async function HantJieQiPage({ params }: { params: Promise<{ name
         <div className="hw-c-box bg-gold/5! mb-6">
           <h2 className="hw-c-secTitle">🔮 {H(jq.name)}{H('與八字命理')}</h2>
           <p className="hw-c-body">{H(jq.bazi)}</p>
-          <div className="mt-4 p-4 bg-white rounded-lg">
+          <div className="mt-4 p-4 bg-hw-surface rounded-lg">
             <p className="text-sm text-ink-light leading-relaxed">
               {H('想知道自己是否出生在')}{H(jq.name)}{H('前後、月令與調候用神是什麼？')}
               <Link href="/tw" className="hw-c-link">{H('輸入出生時辰免費排盤 →')}</Link>

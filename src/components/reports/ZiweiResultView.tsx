@@ -281,7 +281,7 @@ export default function ZiweiResultView({ data, onRegen, regenBusy, locale = 'zh
               </div>
             )}
             {trueSolar?.dstNotice && (
-              <div className="text-[10px] text-amber-600 mb-1 max-w-[90%]">
+              <div className="text-[10px] text-hw-amber-ink mb-1 max-w-[90%]">
                 {isEn ? EN.dstNote : L(trueSolar.dstNotice)}
               </div>
             )}
@@ -310,7 +310,7 @@ export default function ZiweiResultView({ data, onRegen, regenBusy, locale = 'zh
               <div>
                 <h3 className="hw-c-h3">
                   {isEn ? `${p.name}${EN.palaceWord} · ${p.ganZhi}` : <>{p.name}{L('宫')} · {p.ganZhi}</>}
-                  {p.isBodyPalace && <span className="ml-2 text-xs bg-ink text-white px-2 py-0.5 rounded-full">{isEn ? EN.bodyTag : L('身宫')}</span>}
+                  {p.isBodyPalace && <span className="ml-2 text-xs bg-hw-solid text-hw-solid-fg px-2 py-0.5 rounded-full">{isEn ? EN.bodyTag : L('身宫')}</span>}
                 </h3>
                 <div className="grid md:grid-cols-2 gap-3 text-sm">
                   <div>
@@ -468,7 +468,7 @@ export default function ZiweiResultView({ data, onRegen, regenBusy, locale = 'zh
                   type="button"
                   onClick={onRegen}
                   disabled={regenBusy}
-                  className="px-4 py-1.5 rounded-full border border-gold/20 bg-white text-sm font-medium text-ink hover:border-ink transition disabled:opacity-50"
+                  className="px-4 py-1.5 rounded-full border border-gold/20 bg-hw-surface text-sm font-medium text-ink hover:border-ink transition disabled:opacity-50"
                 >
                   {isEn ? (regenBusy ? EN.regenBusy : EN.regen) : (regenBusy ? L('重新生成中...') : L('免费重新生成'))}
                 </button>

@@ -153,7 +153,7 @@ export default function DailyView({
             />
             <button
               type="submit"
-              className="rounded-full bg-ink px-5 py-2 text-sm font-bold text-white transition hover:brightness-110"
+              className="rounded-full bg-hw-solid px-5 py-2 text-sm font-bold text-hw-solid-fg transition hover:brightness-110"
             >
               {L('切换时区')}
             </button>

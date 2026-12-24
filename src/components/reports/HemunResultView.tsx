@@ -184,9 +184,9 @@ export default function HemunResultView({ data, onRegen, regenBusy, locale = 'zh
 
       {/* 两盘摘要 */}
       <div className="grid md:grid-cols-2 gap-4">
-        <ChartBriefCard title="男方命盘" b={r.male} color="text-hw-water"
+        <ChartBriefCard title="男方命盘" b={r.male} color="text-hw-water-ink"
           dstNotice={data.dstNotices?.male} locale={locale} />
-        <ChartBriefCard title="女方命盘" b={r.female} color="text-cinnabar"
+        <ChartBriefCard title="女方命盘" b={r.female} color="text-hw-cinnabar-ink"
           dstNotice={data.dstNotices?.female} locale={locale} />
       </div>
 
@@ -297,7 +297,7 @@ export default function HemunResultView({ data, onRegen, regenBusy, locale = 'zh
               type="button"
               onClick={onRegen}
               disabled={regenBusy}
-              className="px-4 py-1.5 rounded-full border border-gold/20 bg-white text-sm font-medium text-ink hover:border-ink transition disabled:opacity-50"
+              className="px-4 py-1.5 rounded-full border border-gold/20 bg-hw-surface text-sm font-medium text-ink hover:border-ink transition disabled:opacity-50"
             >
           {regenBusy ? L('重新生成中...') : L('免费重新生成')}
             </button>

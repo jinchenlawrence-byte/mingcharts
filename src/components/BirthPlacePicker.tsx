@@ -267,7 +267,7 @@ export default function BirthPlacePicker({
           onBlur={() => setTimeout(() => setFocusHit(false), 150)}
         />
         {focusHit && q.trim() && (
-          <div className="absolute z-30 mt-1 w-full max-h-64 overflow-auto rounded-md border border-gold/15 bg-white shadow-lg">
+          <div className="absolute z-30 mt-1 w-full max-h-64 overflow-auto rounded-md border border-gold/15 bg-hw-surface shadow-lg">
             {hits.length === 0
               ? <div className="px-3 py-2 text-xs text-ink-light">{L('无匹配城市（外国城市请输入英文名）')}</div>
               : hits.map(h => (

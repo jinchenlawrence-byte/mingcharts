@@ -59,7 +59,7 @@ function CurrentCitySelect({ value, onChange }: {
         onChange={(e) => { onInput(e.target.value); setOpen(true) }}
       />
       {open && hits.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full max-h-64 overflow-auto bg-white border border-gold/15 rounded-[14px] shadow-lg text-sm">
+        <ul className="absolute z-20 mt-1 w-full max-h-64 overflow-auto bg-hw-surface border border-gold/15 rounded-[14px] shadow-lg text-sm">
           {hits.map(h => (
             <li key={h.id}
               className="px-3 py-2 cursor-pointer hover:bg-gold/5"

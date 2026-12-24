@@ -82,7 +82,7 @@ export default function EnJieQiIndex() {
                       <div className="font-bold text-ink">{j.name}</div>
                       <div className="text-xs text-ink-light mt-1">{j.dateRange}</div>
                       {j.type === 'Node' ? (
-                        <div className="text-xs text-amber-600 mt-1 font-medium">
+                        <div className="text-xs text-hw-amber-ink mt-1 font-medium">
                           Month change · {j.monthZhi ?? 'node'}
                         </div>
                       ) : (

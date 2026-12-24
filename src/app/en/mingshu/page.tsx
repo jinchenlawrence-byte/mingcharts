@@ -58,7 +58,7 @@ export default function EnMingShuPage() {
             <CheckoutButton sku="fatebook" available={waffoProductId('fatebook', 'en') !== null} highlight authPath="/en/auth" locale="en" returnTo="/en/checkout/success">
               Buy the Fate Book · {formatPriceUSD(SKUS.fatebook.priceUSD)}
             </CheckoutButton>
-            <Link href="/en" className="bg-white text-ink px-8 py-3 rounded-full font-semibold border border-gold/20 hover:bg-gold/5 transition">
+            <Link href="/en" className="bg-hw-surface text-ink px-8 py-3 rounded-full font-semibold border border-gold/20 hover:bg-gold/5 transition">
               Cast a free chart first
             </Link>
           </div>
@@ -73,7 +73,7 @@ export default function EnMingShuPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {SECTIONS.map((s, i) => (
               <div key={s.title} className="hw-c-box p-5!">
-                <div className="text-amber-600 font-bold text-sm mb-2">{String(i + 1).padStart(2, '0')}</div>
+                <div className="text-hw-amber-ink font-bold text-sm mb-2">{String(i + 1).padStart(2, '0')}</div>
                 <div className="font-bold text-ink mb-1">{s.title}</div>
                 <p className="text-xs text-ink-light leading-relaxed">{s.desc}</p>
               </div>
@@ -88,7 +88,7 @@ export default function EnMingShuPage() {
               <details key={f.q} className="hw-c-box p-5! group">
                 <summary className="font-semibold text-ink cursor-pointer list-none flex justify-between items-center">
                   {f.q}
-                  <span className="text-amber-500 group-open:rotate-45 transition-transform">＋</span>
+                  <span className="text-hw-amber-ink group-open:rotate-45 transition-transform">＋</span>
                 </summary>
                 <p className="mt-3 text-sm text-ink-light leading-relaxed">{f.a}</p>
               </details>

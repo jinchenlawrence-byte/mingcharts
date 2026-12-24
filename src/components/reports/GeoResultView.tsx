@@ -92,7 +92,7 @@ function PopupCard({ p, onClose, locale }: { p: PopupState; onClose: () => void;
   const cat = hit.cat
   return (
     <div
-      className="absolute z-10 w-[230px] rounded-[18px] bg-white shadow-md border border-gold/15 p-3 text-xs"
+      className="absolute z-10 w-[230px] rounded-[18px] bg-hw-surface shadow-md border border-gold/15 p-3 text-xs"
       style={{
         left: x,
         top: y,
@@ -435,7 +435,7 @@ export default function GeoResultView({ data, onRegen, regenBusy, locale = 'zh-H
                 type="button"
                 onClick={onRegen}
                 disabled={regenBusy}
-                className="px-4 py-1.5 rounded-full border border-gold/20 bg-white text-sm font-medium text-ink hover:border-ink transition disabled:opacity-50"
+                className="px-4 py-1.5 rounded-full border border-gold/20 bg-hw-surface text-sm font-medium text-ink hover:border-ink transition disabled:opacity-50"
               >
                 {regenBusy ? L('重新生成中...') : L('免费重新生成')}
               </button>

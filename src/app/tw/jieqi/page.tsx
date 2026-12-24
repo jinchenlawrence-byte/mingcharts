@@ -68,7 +68,7 @@ export default function HantJieQiIndex() {
                       <div className="font-bold text-ink">{H(j.name)}</div>
                       <div className="text-xs text-ink-light mt-1">{H(j.dateRange.replace('公历', ''))}</div>
                       {j.type === '节' ? (
-                        <div className="text-xs text-amber-600 mt-1 font-medium">{H('換月 ·')} {H(j.monthZhi ?? '')}{H('月')}</div>
+                        <div className="text-xs text-hw-amber-ink mt-1 font-medium">{H('換月 ·')} {H(j.monthZhi ?? '')}{H('月')}</div>
                       ) : (
                         <div className="text-xs text-ink-light mt-1">{H('中氣')}</div>
                       )}

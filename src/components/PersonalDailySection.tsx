@@ -68,7 +68,7 @@ export default function PersonalDailySection({ zone, locale = 'zh-Hans' }: { zon
         </p>
         <div className="flex justify-center gap-3">
           <Link href={`${prefix}/auth`} className="bg-amber-700 text-white px-5 py-2 rounded-full text-sm font-semibold hover:bg-amber-700 transition">{L('去登录')}</Link>
-          <Link href={`${prefix}/`} className="bg-white text-ink/70 ring-1 ring-amber-200 px-5 py-2 rounded-full text-sm font-semibold hover:bg-gold/5 transition">{L('去排盘')}</Link>
+          <Link href={`${prefix}/`} className="bg-hw-surface text-ink/70 ring-1 ring-amber-200 px-5 py-2 rounded-full text-sm font-semibold hover:bg-gold/5 transition">{L('去排盘')}</Link>
         </div>
       </div>
     )
@@ -100,7 +100,7 @@ export default function PersonalDailySection({ zone, locale = 'zh-Hans' }: { zon
   if (!p) return null
 
   return (
-    <section className="mt-8 bg-white rounded-2xl shadow-lg ring-1 ring-amber-100 p-8 sm:p-10">
+    <section className="mt-8 bg-hw-surface rounded-2xl shadow-lg ring-1 ring-amber-100 p-8 sm:p-10">
       <div className="text-center">
         <div className="text-ink/70 font-semibold text-base mb-1">{L('对【你】而言')}</div>
         <p className="text-2xl leading-relaxed text-stone-800 font-serif tracking-wide">

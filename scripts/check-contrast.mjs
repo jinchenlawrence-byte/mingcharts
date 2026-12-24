@@ -373,6 +373,61 @@ function resolveAny(raw, tokens) {
 }
 
 
+// ── 2e. 选中/激活态（aria-pressed / aria-selected / :checked）：底色×字色必须成对且 ≥4.5 ──
+// ★ 2026-12-24（用户实测：/tw/liunian「目標流年」选中项浅底白字，几乎不可读）：
+//   选中态写死 `background: var(--hw-ink); color: #fff` —— 亮色下 --hw-ink 是深墨，看着正常；
+//   暗色下 --hw-ink 翻成 #ececf6 浅色，字仍是白，实测约 1.1:1。
+//   2 节只算「令牌 × 令牌」的固定色对，`var(--hw-ink) + #fff` 这种「令牌底 + 字面色」不在面上。
+//   这里按选择器抓所有「同时给 background 与 color」的选中态规则，亮/暗两套令牌各算一次。
+{
+  const cssNoComment = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const SEL_RE = /\[aria-(?:pressed|selected)='true'\]|:checked\s*\+\s*span/
+  const mergedLight = { ...light }
+  const mergedDark = { ...light, ...(darkTokens || {}) }
+  const resolveRaw = (raw, tokens) => {
+    const v = String(raw).trim()
+    const varMatch = v.match(/^var\(--([\w-]+)\)$/)
+    if (varMatch) return resolveColor(varMatch[1], tokens)
+    return /^#[0-9a-fA-F]{3,6}$/.test(v) ? v : null
+  }
+  let selRules = 0
+  for (const m of cssNoComment.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    const selector = m[1].trim().replace(/\s+/g, ' ')
+    if (!SEL_RE.test(selector)) continue
+    const body = m[2]
+    const bgRaw = body.match(/(?:^|;|\s)background:\s*([^;]+);/)?.[1]?.trim()
+    const fgRaw = body.match(/(?:^|;|\s)color:\s*([^;]+);/)?.[1]?.trim()
+    // 只描边/阴影的激活态（.hw-pillar）没有字面组合，不在本判据内
+    if (!bgRaw || !fgRaw) continue
+    selRules++
+    for (const [mode, tokens] of [['亮色', mergedLight], ['暗色', mergedDark]]) {
+      const bg = resolveRaw(bgRaw, tokens)
+      const fg = resolveRaw(fgRaw, tokens)
+      if (!bg || !fg) {
+        failures.push(`[选中态 ${mode}] ${selector}: 底色/字色无法解析（${bgRaw} / ${fgRaw}）`)
+        continue
+      }
+      const ratio = contrast(fg, bg)
+      checked++
+      const ok = ratio >= 4.5
+      console.log(`[选中态 ${mode}] ${selector}`)
+      console.log(`    ${fg} on ${bg}  ${ratio.toFixed(2)}:1  ${ok ? 'PASS' : 'FAIL'} (need 4.5:1)`)
+      if (!ok) failures.push(`[选中态 ${mode}] ${selector}: ${ratio.toFixed(2)}:1 < 4.5:1`)
+      // 选中态还得「看得出来」：底色与相邻面（卡片面 / 页面底）≥3:1（WCAG 1.4.11 非文本对比）
+      for (const [surfaceName, surfaceToken] of [['卡片面', 'hw-surface'], ['页面底', 'hw-bg']]) {
+        const surface = resolveColor(surfaceToken, tokens)
+        if (!surface) continue
+        const bgRatio = contrast(bg, surface)
+        const bgOk = bgRatio >= 3
+        console.log(`    选中底色 vs ${surfaceName} ${surface}  ${bgRatio.toFixed(2)}:1  ${bgOk ? 'PASS' : 'FAIL'} (need 3:1)`)
+        if (!bgOk) failures.push(`[选中态 ${mode}] ${selector}: 选中底色 ${bg} vs ${surfaceName} ${surface} = ${bgRatio.toFixed(2)}:1 < 3:1（选中与未选中不可辨）`)
+      }
+    }
+  }
+  if (!selRules) failures.push('未找到任何「选中态」规则（判定选择器失效，护栏形同虚设）')
+  console.log(`选中态规则（底色×字色·亮暗）: ${selRules} 条`)
+}
+
 // ── 3. 源码扫描：低对比写法与错误正文色不得回潮 ──
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

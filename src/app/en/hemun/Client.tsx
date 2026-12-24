@@ -53,7 +53,7 @@ function PersonFields({ title, value, onChange, accent }: {
   accent: 'blue' | 'rose'
 }) {
   const set = (patch: Partial<BirthFormState>) => onChange({ ...value, ...patch })
-  const titleCls = accent === 'blue' ? 'text-hw-water' : 'text-hw-fire-ink'
+  const titleCls = accent === 'blue' ? 'text-hw-water-ink' : 'text-hw-fire-ink'
   return (
     <div className="hw-c-box">
       <h3 className={`font-semibold mb-3 ${titleCls}`}>{title}</h3>
@@ -202,7 +202,7 @@ export default function EnHemunClient() {
                 type="button"
                 onClick={() => runGenerate({ regen: true })}
                 disabled={loading}
-                className="px-5 py-2 rounded-full border border-gold/15 bg-white text-sm font-medium hover:border-ink transition disabled:opacity-50"
+                className="px-5 py-2 rounded-full border border-gold/15 bg-hw-surface text-sm font-medium hover:border-ink transition disabled:opacity-50"
               >
                 Regenerate this report
               </button>

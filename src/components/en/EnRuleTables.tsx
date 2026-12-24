@@ -110,7 +110,7 @@ export function EnHemunRules({ male, female, previewOnly = false }: {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {(['male', 'female'] as const).map((k) => (
           <div key={k} className="hw-c-box hw-c-boxLg">
-            <h3 className={`hw-c-h3 ${k === 'male' ? 'text-hw-water' : 'text-cinnabar'}`}>
+            <h3 className={`hw-c-h3 ${k === 'male' ? 'text-hw-water-ink' : 'text-hw-cinnabar-ink'}`}>
               {k === 'male' ? 'Male chart' : 'Female chart'}
             </h3>
             <div className="grid grid-cols-4 gap-2 text-center mb-3">

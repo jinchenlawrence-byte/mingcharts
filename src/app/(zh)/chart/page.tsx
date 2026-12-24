@@ -99,7 +99,7 @@ const FORTUNE_BADGE: Record<FortuneTier, string> = {
   '大吉': 'bg-emerald-100 text-emerald-800',
   '吉': 'bg-emerald-50 text-emerald-700',
   '小吉': 'bg-emerald-50 text-emerald-600',
-  '平': 'bg-gold/5 text-amber-600',
+  '平': 'bg-gold/5 text-hw-amber-ink',
   '小凶': 'bg-red-50 text-red-600',
   '凶': 'bg-red-100 text-red-700',
   '大凶': 'bg-red-200 text-red-800'
@@ -116,7 +116,7 @@ const FORTUNE_BORDER: Record<FortuneTier, string> = {
 const TAG_BADGE: Partial<Record<LuckTag, string>> = {
   '较宜': 'bg-emerald-50 text-emerald-600',
   '平顺': 'bg-paper-dark/40 text-ink-light',
-  '一般': 'bg-gold/5 text-amber-600',
+  '一般': 'bg-gold/5 text-hw-amber-ink',
   '宜慎': 'bg-orange-100 text-orange-700'
 }
 const TAG_BORDER: Partial<Record<LuckTag, string>> = {
@@ -698,7 +698,7 @@ export default function ChartPage() {
                         <div className="space-y-2 mt-2">
                           {c.readings.map((r, j) => (
                             <div key={j} className="border-l-2 border-gold/20 pl-3">
-                              <div className="text-xs text-amber-600 mb-0.5">
+                              <div className="text-xs text-hw-amber-ink mb-0.5">
                                 {r.source.split(' ')[0]}{r.person ? ` · ${r.person}` : ''}
                               </div>
                               <p className="text-sm text-ink/70 leading-relaxed">

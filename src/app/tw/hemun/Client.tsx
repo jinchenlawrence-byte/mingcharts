@@ -52,7 +52,7 @@ function PersonFields({
 }) {
   const set = (patch: Partial<BirthFormState>) => onChange({ ...value, ...patch })
   const inputCls = 'hw-c-input'
-  const titleCls = accent === 'blue' ? 'text-hw-water' : 'text-hw-fire-ink'
+  const titleCls = accent === 'blue' ? 'text-hw-water-ink' : 'text-hw-fire-ink'
   return (
     <div className="hw-c-box">
       <h3 className={`font-semibold mb-3 ${titleCls}`}>{title}</h3>

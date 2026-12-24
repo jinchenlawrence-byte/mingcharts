@@ -10,7 +10,7 @@ export default function HemunShareCard({ payload, locale }: { payload: HemunShar
   const rows = shareRows(payload)
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl border border-gold/25 bg-white px-5 py-6">
+      <div className="rounded-2xl border border-gold/25 bg-hw-surface px-5 py-6">
         <div className="flex items-center justify-between mb-4">
           <span className="text-xs tracking-widest text-ink-light">{L('合婚分享卡')}</span>
           <span className="text-xs text-ink-light">{L(payload.m === '3' ? '三柱合婚摘要' : '四柱合婚摘要')}</span>

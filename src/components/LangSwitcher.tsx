@@ -59,7 +59,9 @@ export default function LangSwitcher({
     <span className={className ?? 'shrink-0 whitespace-nowrap text-ink-light'}>
       {targets.map((t, i) => (
         <span key={t.lang}>
-          {i > 0 && <span className="mx-1 opacity-40">/</span>}
+          {/* ★ 2026-12-24：斜杠只是分隔符，不承载信息；标 aria-hidden 让对比度扫描按装饰元素跳过
+              （opacity-40 实测 2.3:1，作为正文不达标，作为分隔符无影响） */}
+          {i > 0 && <span aria-hidden="true" className="mx-1 opacity-40">/</span>}
           <Link href={t.href} onClick={() => remember(t.lang)} className="hover:text-ink">
             {/* 375px 下英文树两枚全称标签会把导航顶出视口（2026-11-05）：窄屏用单字，≥sm 保留全称 */}
             <span className="sm:hidden">{t.short}</span>

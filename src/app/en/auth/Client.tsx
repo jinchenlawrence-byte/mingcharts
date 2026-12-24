@@ -265,7 +265,7 @@ export default function AuthPage() {
                 </button>
               </form>)}
 
-            {forgot ? (<button onClick={() => { setForgot(false); setMessage(''); }} className="w-full mt-4 text-amber-600 hover:text-ink text-sm">{H("返回登录")} </button>) : (isLogin && (<button type="button" onClick={() => setForgot(true)} className="w-full mt-4 text-amber-600 hover:text-ink text-sm">{H("忘记密码？")} </button>))}
+            {forgot ? (<button onClick={() => { setForgot(false); setMessage(''); }} className="w-full mt-4 text-hw-amber-ink hover:text-ink text-sm">{H("返回登录")} </button>) : (isLogin && (<button type="button" onClick={() => setForgot(true)} className="w-full mt-4 text-hw-amber-ink hover:text-ink text-sm">{H("忘记密码？")} </button>))}
 
             <p className="hw-note text-center">{H("登录后可保存你的命盘和已解锁的命书。")}</p>
           </div>

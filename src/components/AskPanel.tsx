@@ -250,7 +250,7 @@ export default function AskPanel({
           <p className="text-sm text-ink-light">{L('登录后即可就这份报告向命理师追问。')}</p>
           <Link
             href={authPath}
-            className="inline-block mt-3 rounded-full bg-ink text-white px-5 py-2 text-sm font-semibold transition hover:brightness-110"
+            className="inline-block mt-3 rounded-full bg-hw-solid text-hw-solid-fg px-5 py-2 text-sm font-semibold transition hover:brightness-110"
           >
             {L('去登录')}
           </Link>
@@ -292,7 +292,7 @@ export default function AskPanel({
           ) : (
             <Link
               href={pricingPath}
-              className="inline-block mt-3 rounded-full bg-ink text-white px-5 py-2 text-sm font-semibold transition hover:brightness-110"
+              className="inline-block mt-3 rounded-full bg-hw-solid text-hw-solid-fg px-5 py-2 text-sm font-semibold transition hover:brightness-110"
             >
               {L('查看报告与会员方案')}
             </Link>
@@ -348,7 +348,7 @@ export default function AskPanel({
                         ? 'bg-hw-water text-white'
                         : m.refused
                           ? 'bg-hw-warn-bg border-2 border-hw-warn-line text-ink/80'
-                          : 'bg-white border border-hw-line text-ink/80'
+                          : 'bg-hw-surface border border-hw-line text-ink/80'
                     }`}
                   >
                     {m.refused && (
@@ -363,7 +363,7 @@ export default function AskPanel({
               ))}
               {sending && (
                 <div className="flex justify-start">
-                  <div className="rounded-2xl px-3 py-2 text-sm bg-white border border-hw-line text-ink-light">
+                  <div className="rounded-2xl px-3 py-2 text-sm bg-hw-surface border border-hw-line text-ink-light">
                     {L('命理师正在作答…')}
                   </div>
                 </div>
@@ -410,7 +410,7 @@ export default function AskPanel({
                 type="button"
                 onClick={send}
                 disabled={sending || inputLocked || !input.trim()}
-                className="shrink-0 rounded-full bg-ink text-white px-5 py-2 text-sm font-semibold transition hover:brightness-110 disabled:opacity-60"
+                className="shrink-0 rounded-full bg-hw-solid text-hw-solid-fg px-5 py-2 text-sm font-semibold transition hover:brightness-110 disabled:opacity-60"
               >
                 {sending ? L('追问中…') : L('追问')}
               </button>

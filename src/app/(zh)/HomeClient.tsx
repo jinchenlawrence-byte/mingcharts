@@ -227,11 +227,11 @@ export default function Home() {
               {/* ★ 第 36 轮：日运与免费查神煞入口 —— 给「还没排盘、只想先看一眼」的人一个落点。
                   日运不需要命盘，新用户注册后 3 天内有每日推送提醒。 */}
               <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-                <a href="/daily" className="text-hw-water underline underline-offset-2 hover:opacity-80">
+                <a href="/daily" className="text-hw-water-ink underline underline-offset-2 hover:opacity-80">
                   今日日运（免费看）
                 </a>
                 <span className="text-ink-light" aria-hidden="true">·</span>
-                <a href="/shensha/check" className="text-hw-water underline underline-offset-2 hover:opacity-80">
+                <a href="/shensha/check" className="text-hw-water-ink underline underline-offset-2 hover:opacity-80">
                   免费查你的神煞
                 </a>
               </div>

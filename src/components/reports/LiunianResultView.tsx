@@ -50,11 +50,11 @@ export interface LiunianResultData {
 const TAG_STYLE: Record<string, string> = {
   // FortuneTier 7 档（大运/流年）：emerald 梯度 → amber 中性 → red 梯度
   '大吉': 'bg-emerald-100 text-emerald-800 border-emerald-400',
-  '吉': 'bg-emerald-50 text-emerald-700 border-emerald-300',
-  '小吉': 'bg-emerald-50 text-emerald-600 border-emerald-200',
-  '平': 'bg-gold/5 text-amber-600 border-gold/20',
-  '小凶': 'bg-red-50 text-red-600 border-red-200',
-  '凶': 'bg-red-100 text-red-700 border-red-300',
+  '吉': 'bg-emerald-50 text-emerald-800 border-emerald-300',
+  '小吉': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  '平': 'bg-hw-soft text-hw-earth-ink border-gold/20',
+  '小凶': 'bg-red-50 text-red-700 border-red-200',
+  '凶': 'bg-red-100 text-red-800 border-red-300',
   '大凶': 'bg-red-200 text-red-800 border-red-400',
   // LuckTag（旧 5 档键集合＝流月，实际只产出 较宜/一般/宜慎 三档；'平顺' 键保留兼容日运/旧快照）
   // ★ '大防' 死键已清（任务20步骤④）：产出者为零（7 档判词不含、流月内联三档不含、日运 DAILY_TAGS 排除）
@@ -75,7 +75,7 @@ const AI_SECTIONS: Array<{ key: keyof AILiunianSections; name: string }> = [
 
 const WX_COLOR: Record<string, string> = {
   '木': 'text-hw-wood-ink', '火': 'text-hw-fire-ink', '土': 'text-hw-earth-ink',
-  '金': 'text-hw-metal-ink', '水': 'text-hw-water'
+  '金': 'text-hw-metal-ink', '水': 'text-hw-water-ink'
 }
 
 // ───────── 五行色：天干/地支逐字上色（与合婚命盘卡同一口径）─────────
@@ -134,7 +134,7 @@ export default function LiunianResultView({ data, onRegen, regenBusy, locale = '
               type="button"
               onClick={onRegen}
               disabled={regenBusy}
-              className="px-4 py-1.5 rounded-full border border-gold/20 bg-white text-sm font-medium text-ink hover:border-ink transition disabled:opacity-50"
+              className="px-4 py-1.5 rounded-full border border-gold/20 bg-hw-surface text-sm font-medium text-ink hover:border-ink transition disabled:opacity-50"
             >
               {regenBusy ? L('重新生成中...') : L('免费重新生成')}
             </button>
@@ -209,7 +209,7 @@ export default function LiunianResultView({ data, onRegen, regenBusy, locale = '
             // ★ 免费分层：今年及未来一律锁定，规则版内容（十神主事/吉凶/应期）不下发展示
             if (previewMode && now && !annualFreeVisible(now, y.year)) {
               return (
-                <div key={y.year} className="hw-c-tile text-sm opacity-70" data-liunian-locked={y.year}>
+                <div key={y.year} className="hw-c-tile text-sm" data-liunian-locked={y.year}>
                   <div className="flex items-center gap-2 mb-1">
                     <span className="font-bold text-ink">{y.year}{L('年')}</span>
                     <span className="tracking-wider">{y.ganZhi}</span>
@@ -223,7 +223,7 @@ export default function LiunianResultView({ data, onRegen, regenBusy, locale = '
             }
             return (
               <div key={y.year}
-                className={`hw-c-tile text-sm ${isTarget ? 'hw-c-tileOn' : ''} ${isPast ? 'opacity-80' : ''}`}>
+                className={`hw-c-tile text-sm ${isTarget ? 'hw-c-tileOn' : ''}`}>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="font-bold text-ink">{y.year}{L('年')}</span>
                   <span className="tracking-wider">{y.ganZhi}</span>

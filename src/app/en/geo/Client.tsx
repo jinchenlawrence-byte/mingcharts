@@ -62,7 +62,7 @@ function CurrentCitySelect({ value, onChange }: { value: string; onChange: (id: 
         onChange={(e) => { onInput(e.target.value); setOpen(true) }}
       />
       {open && hits.length > 0 && (
-        <ul className="absolute z-20 mt-1 w-full max-h-64 overflow-auto bg-white border border-gold/15 rounded-[14px] shadow-lg text-sm">
+        <ul className="absolute z-20 mt-1 w-full max-h-64 overflow-auto bg-hw-surface border border-gold/15 rounded-[14px] shadow-lg text-sm">
           {hits.map(h => (
             <li key={h.id} className="px-3 py-2 cursor-pointer hover:bg-gold/5"
               onMouseDown={() => { onChange(h.id); setSelectedLabel(h.label); setQuery(''); setHits([]); setOpen(false) }}>
@@ -235,7 +235,7 @@ export default function EnGeoClient({ children }: { children?: import('react').R
                 type="button"
                 onClick={() => runGenerate({ regen: true })}
                 disabled={loading}
-                className="px-5 py-2 rounded-full border border-gold/15 bg-white text-sm font-medium hover:border-ink transition disabled:opacity-50"
+                className="px-5 py-2 rounded-full border border-gold/15 bg-hw-surface text-sm font-medium hover:border-ink transition disabled:opacity-50"
               >
                 Regenerate this report
               </button>

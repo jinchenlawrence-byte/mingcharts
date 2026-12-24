@@ -337,7 +337,7 @@ export default function AuthPage() {
             {forgot ? (
               <button
                 onClick={() => { setForgot(false); setMessage('') }}
-                className="w-full mt-4 text-amber-600 hover:text-ink text-sm"
+                className="w-full mt-4 text-hw-amber-ink hover:text-ink text-sm"
               >
                 返回登录
               </button>
@@ -346,7 +346,7 @@ export default function AuthPage() {
                 <button
                   type="button"
                   onClick={() => setForgot(true)}
-                  className="w-full mt-4 text-amber-600 hover:text-ink text-sm"
+                  className="w-full mt-4 text-hw-amber-ink hover:text-ink text-sm"
                 >
                   忘记密码？
                 </button>

@@ -138,6 +138,16 @@
   --hw-earth: #f6c24f;
   --hw-metal: #d6dbe6;
   --hw-water: #3a66ff;
+  /* ★ 2026-12-24：水色「文字版」。--hw-water 是元素/描边色，直接当正文色在浅底上只有 4.1:1。
+     文字一律用这一支；暗色覆盖见下方 prefers-color-scheme。 */
+  --hw-waterInk: #3358e8;
+  /* ★ 2026-12-24：琥珀强调文字（十神标注 / 步骤编号 / 「换月」提示 / 展开＋）。
+     原写法是 Tailwind 的 text-amber-500|600：亮色下 2.1–3.2:1，暗色下反而够（同一类名两套结果）。
+     亮色取 amber-700（白底 5.02:1），暗色取提亮值（深底 9.05:1）。 */
+  --hw-amberInk: #b45309;
+  /* ★ 2026-12-24：朱砂「文字版」。--color-cinnabar 同时当底色（.seal-btn / 分数环），
+     不能整体提亮（白字会掉）；正文/徽章文字一律用这一支。 */
+  --hw-cinnabarInk: #b94134;
   --hw-woodInk: #147a5b;
   --hw-earthInk: #8a5a00;
   --hw-fireInk: #e04a3a;
@@ -150,6 +160,15 @@
   --hw-okLine: #bfe7d8;
   /* 方位地图底（SVG 画布） */
   --geo-sea: #eef4fa;
+  /* 选中态（年份三选一 / 登录注册 tab / 「当前」标记）：亮色=墨底白字；
+     暗色必须换一组（见 prefers-color-scheme 覆盖），否则 var(--hw-ink) 变浅 → 白字压浅底。
+     底色与字色成对取用，不得只覆盖其中一半。 */
+  --hw-sel-bg: var(--hw-ink);
+  --hw-sel-fg: #fff;
+  /* 实心块（原 bg-ink + text-white 的组合）：亮色=墨底白字；暗色必须同时换底，
+     否则 --color-ink 翻成 #ececf6，白字压浅底 1.17:1（/tw/pricing 主按钮实测）。 */
+  --hw-solid-bg: #2c2c43;
+  --hw-solid-fg: #fff;
 }
 
 /* 语言栈切换：英文与繁体各自覆盖，标题同步 */
@@ -194,6 +213,11 @@ html[lang="zh-CN"] {
   --color-hw-earth: var(--hw-earth);
   --color-hw-metal: var(--hw-metal);
   --color-hw-water: var(--hw-water);
+  --color-hw-water-ink: var(--hw-waterInk);
+  --color-hw-amber-ink: var(--hw-amberInk);
+  --color-hw-cinnabar-ink: var(--hw-cinnabarInk);
+  --color-hw-solid: var(--hw-solid-bg);
+  --color-hw-solid-fg: var(--hw-solid-fg);
   --color-hw-wood-ink: var(--hw-woodInk);
   --color-hw-earth-ink: var(--hw-earthInk);
   --color-hw-fire-ink: var(--hw-fireInk);
@@ -230,6 +254,35 @@ html[lang="zh-CN"] {
     --btn-primary-bg-hover: #5a5a9c;
     --btn-primary-fg: #fff;
     --geo-sea: #1a2440;
+    /* ★ 2026-12-24：选中态暗色值。提亮到 #6363b0 是为了同时满足两个数：
+       白字 5.33:1（AA 正文）与 选中底色 vs 卡片面/页面底 ≥3:1（状态可辨，1.4.11）。 */
+    --hw-sel-bg: #6363b0;
+    --hw-sel-fg: #fff;
+    /* ★ 2026-12-24：实心块 + 水色文字 + 告警族的暗色取值。
+       这一组此前没有暗色覆盖：--color-ink 翻浅后 bg-ink 变成浅底（白字 1.17:1）；
+       --warn-ink/#8a5a00 直接压在深色卡面上只有 2.78:1。 */
+    --hw-solid-bg: #4b4b86;
+    --hw-solid-fg: #fff;
+    --hw-waterInk: #7f9bff;
+    --hw-amberInk: #f5b455;
+    --hw-cinnabarInk: #ff8a7a;
+    /* ★ 2026-12-24：五行「文字版」暗色取值。原来这四支只在亮色成立，
+       付费报告页的四柱干支/十神标签在深色面上只有 2.2–2.8:1。 */
+    --hw-woodInk: #5fd6ad;
+    --hw-fireInk: #ff9b8a;
+    --hw-earthInk: #f0c86a;
+    --hw-metalInk: #cfd6e6;
+    --warn-ink: #f0c86a;
+    --warn-bg: #2a2316;
+    --warn-line: #4a3d1f;
+    --danger-ink: #ff9d8a;
+    --danger-bg: #3a1512;
+    --danger-line: #6b2a24;
+    --info-ink: #9dbcff;
+    --info-bg: #16233d;
+    --info-line: #2a3f66;
+    --ok-ink: #66d6b0;
+    --hw-okBg: #12332a;
   }
 }
 
@@ -392,17 +445,22 @@ h1, h2, h3, .font-serif-sc {
   color: #fff;
 }
 .hw-page a.hw-c-blue {
-  color: var(--hw-water);
+  color: var(--hw-waterInk);
 }
 /* 蓝色下划线链接（mailto / 行内强调链接） */
 .hw-page a.hw-c-blueU {
-  color: var(--hw-water);
+  color: var(--hw-waterInk);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 /* 深底白字的链接（Nav 登录钮 / 免费排盘卡 / CheckoutButton 无命盘引导） */
 .hw-page a.bg-ink {
   color: #fff;
+}
+/* ★ 2026-12-24：同上一行，但底色改用成对令牌 --hw-solid-bg/--hw-solid-fg。
+   暗色下 bg-ink 会翻成浅色，这里的白字就变成浅底浅字 —— 必须跟着换令牌。 */
+.hw-page a.bg-hw-solid {
+  color: var(--hw-solid-fg);
 }
 /* ★ 2026-10-20 修复（用户实测：首页「查看完整报告」黑按钮上看不见字）：
    .hw-btnInk 是【单类】(0,1,0)，被上方 .hw-page a (0,1,1) 的 color:inherit 压过 ——
@@ -518,9 +576,9 @@ h1, h2, h3, .font-serif-sc {
 }
 .hw-seg input:checked + span {
   /* ★ 2026-12-19：原来写死 background: var(--hw-ink) + color:#fff，暗色下 --hw-ink 变浅 → 白字压浅底不可读。
-     改用按钮令牌：亮色 = 深底白字（与改前一致），暗色 = 紫底白字。 */
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-fg);
+     改用选中态令牌（亮色 = 深底白字，与改前一致；暗色 = 提亮紫底白字）。 */
+  background: var(--hw-sel-bg);
+  color: var(--hw-sel-fg);
 }
 .hw-seg input:focus-visible + span {
   outline: 3px solid var(--hw-water);
@@ -1195,6 +1253,51 @@ h1, h2, h3, .font-serif-sc {
   font-size: var(--fs-md);
   line-height: var(--lh-base);
 }
+/* ★ 2026-12-24：报告页作用域里的「亮色专用」令牌在暗色下必须再覆盖一次，
+   否则 .hw-report-theme 会把火行/方位色钉死在深色值上（深底深字）。
+   实测（付费报告页，暗色）：丙 #b0342a on #1d1d33 = 2.64:1。 */
+@media (prefers-color-scheme: dark) {
+  .hw-report-theme {
+    --hw-fireInk: #ff9b8a;
+    --hw-cat-wealth: #ffc46b;
+    --hw-cat-career: #c4b5fd;
+    --hw-cat-patron: #7fd6f0;
+    --hw-cat-home: #7fe0b0;
+    --hw-cat-talent: #ff9ec4;
+  }
+}
+/* 判词标签（大运/流年 7 档、流月 3 档）用的是 Tailwind 调色板：
+   亮色成立、暗色下变成「浅色芯片 + 中绿/中红字」——付费报告页实测 2.68–3.81:1。
+   这里在暗色下把这一族的芯片底与字色整体换到深底浅字，不改组件里的类名。 */
+@media (prefers-color-scheme: dark) {
+  .hw-page .bg-emerald-50,
+  .hw-page .bg-emerald-100,
+  .hw-page .bg-green-100 {
+    background-color: #12302a;
+  }
+  .hw-page .text-emerald-600,
+  .hw-page .text-emerald-700,
+  .hw-page .text-emerald-800,
+  .hw-page .text-green-800 {
+    color: #74e0b8;
+  }
+  .hw-page .bg-red-50,
+  .hw-page .bg-red-100,
+  .hw-page .bg-red-200 {
+    background-color: #3a1a1c;
+  }
+  .hw-page .text-red-600,
+  .hw-page .text-red-700,
+  .hw-page .text-red-800 {
+    color: #ff9f9a;
+  }
+  .hw-page .bg-orange-100 {
+    background-color: #38250f;
+  }
+  .hw-page .text-orange-800 {
+    color: #ffc46b;
+  }
+}
 /* 总评分数环：conic-gradient 画进度，内圈纸面留白 */
 .hw-score-ring {
   width: 104px;
@@ -1233,7 +1336,7 @@ h1, h2, h3, .font-serif-sc {
 .hw-el-fire { color: var(--hw-fireInk); }
 .hw-el-earth { color: var(--hw-earthInk); }
 .hw-el-metal { color: var(--hw-metalInk); }
-.hw-el-water { color: var(--hw-water); }
+.hw-el-water { color: var(--hw-waterInk); }
 /* 命盘四柱：日柱突出 */
 .hw-gz {
   font-family: var(--font-title);
@@ -1269,8 +1372,8 @@ h1, h2, h3, .font-serif-sc {
   color: var(--hw-ink);
 }
 .hw-badge--accent {
-  border-color: var(--color-cinnabar);
-  color: var(--color-cinnabar);
+  border-color: var(--hw-cinnabarInk);
+  color: var(--hw-cinnabarInk);
   background: var(--hw-soft);
 }
 /* 维度吉/平/忌语义徽章 */
@@ -1552,8 +1655,9 @@ h1, h2, h3, .font-serif-sc {
   margin-top: 4px;
   font-size: var(--fs-xs);
   font-weight: 700;
-  background: var(--hw-ink);
-  color: #fff;
+  /* ★ 2026-12-24：暗色下 --hw-ink 是浅色，白字压浅底不可读；改用选中态令牌 */
+  background: var(--hw-sel-bg);
+  color: var(--hw-sel-fg);
   border-radius: var(--r-pill);
   padding: 2px 8px;
 }
@@ -1817,8 +1921,9 @@ h1, h2, h3, .font-serif-sc {
   cursor: pointer;
 }
 .hw-tabs button[aria-selected='true'] {
-  background: var(--hw-ink);
-  color: #fff;
+  /* ★ 2026-12-24：同 .hw-yr3 —— 暗色下 --hw-ink 是浅色，白字压浅底不可读。改用选中态令牌。 */
+  background: var(--hw-sel-bg);
+  color: var(--hw-sel-fg);
 }
 .hw-agree {
   display: flex;
@@ -1866,12 +1971,16 @@ h1, h2, h3, .font-serif-sc {
   margin-top: 2px;
 }
 .hw-yr3 button[aria-pressed='true'] {
-  background: var(--hw-ink);
-  border-color: var(--hw-ink);
-  color: #fff;
+  /* ★ 2026-12-24：原来写死 background: var(--hw-ink) + color:#fff，暗色下 --hw-ink 变浅(#ececf6)
+     → 白字压浅底（实测 1.17:1），/tw/liunian「目標流年」选中项几乎不可读。
+     改用选中态令牌 --hw-sel-bg/--hw-sel-fg：亮色=墨底白字（外观不变），暗色=提亮紫底白字。 */
+  background: var(--hw-sel-bg);
+  border-color: var(--hw-sel-bg);
+  color: var(--hw-sel-fg);
 }
 .hw-yr3 button[aria-pressed='true'] i {
-  color: rgb(255 255 255 / 0.72);
+  /* 副标（节奏说明）跟随同一组令牌：靠字号/字重弱化，不再叠透明度（叠了会掉到 4.5:1 以下） */
+  color: var(--hw-sel-fg);
 }
 /* 生肖卡片墙（shengxiao）：地支五行色圆徽＋属相名＋地支·五行·本命佛小字 */
 .hw-zod {

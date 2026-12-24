@@ -58,7 +58,7 @@ export default async function JieRiPage({ params }: { params: Promise<{ slug: st
           <ul className="space-y-3">
             {jr.customs.map((c, i) => (
               <li key={i} className="flex gap-3 text-ink/70 leading-relaxed text-[15px]">
-                <span className="text-amber-500 font-bold shrink-0">◆</span>
+                <span className="text-hw-amber-ink font-bold shrink-0">◆</span>
                 <span>{c}</span>
               </li>
             ))}

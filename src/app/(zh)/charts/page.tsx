@@ -149,7 +149,7 @@ export default function MyCharts() {
             <h1 className="hw-c-h1">我的命盘</h1>
             <button
               onClick={() => router.push('/')}
-              className="bg-ink text-white px-4 py-2 rounded-full text-sm font-semibold hover:opacity-85 transition"
+              className="bg-hw-solid text-hw-solid-fg px-4 py-2 rounded-full text-sm font-semibold hover:opacity-85 transition"
             >
               + 新排盘
             </button>
@@ -159,7 +159,7 @@ export default function MyCharts() {
             <p className="text-xs text-ink-light -mt-3 mb-4">
               已保存 {rows.length}/{limit} 个命盘
               {rows.length >= limit && (
-                <> —— 已达上限，<Link href={pricingFocusHref('zh-Hans', 'member_monthly')} className="text-hw-water hover:underline">开通会员</Link>可保存更多</>
+                <> —— 已达上限，<Link href={pricingFocusHref('zh-Hans', 'member_monthly')} className="text-hw-water-ink hover:underline">开通会员</Link>可保存更多</>
               )}
             </p>
           )}

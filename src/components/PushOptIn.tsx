@@ -120,7 +120,7 @@ export default function PushOptIn({ locale = 'zh-Hans' }: { locale?: SiteLang })
           <button
             onClick={enable}
             disabled={busy}
-            className="mt-3 rounded-full bg-ink px-4 py-2 text-sm font-bold text-white transition hover:brightness-110 disabled:opacity-60"
+            className="mt-3 rounded-full bg-hw-solid px-4 py-2 text-sm font-bold text-hw-solid-fg transition hover:brightness-110 disabled:opacity-60"
           >
             {busy ? H('处理中…') : H('开启每日提醒')}
           </button>

@@ -53,7 +53,7 @@ export default function DemoFatebookPage() {
               <div key={pl.label} className="rounded bg-gold/5 px-2 py-3">
                 <div className="text-xs text-ink-light">{pl.label}</div>
                 <div className="text-xl font-bold text-ink">{pl.ganZhi}</div>
-                <div className="text-[11px] text-amber-600">{pl.tenGodGan}</div>
+                <div className="text-[11px] text-hw-amber-ink">{pl.tenGodGan}</div>
                 <div className="text-[10px] text-ink-light mt-1">{pl.cangGanText}</div>
               </div>
             ))}

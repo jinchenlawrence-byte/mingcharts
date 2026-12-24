@@ -178,11 +178,11 @@ export default function HantHome() {
             </button>
             {error && <p className="mt-2 text-center text-sm text-danger-ink">{error}</p>}
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-              <Link href="/tw/daily" className="text-hw-water underline underline-offset-2 hover:opacity-80">
+              <Link href="/tw/daily" className="text-hw-water-ink underline underline-offset-2 hover:opacity-80">
                 {H('今日日運（免費看）')}
               </Link>
               <span className="text-ink-light" aria-hidden="true">·</span>
-              <Link href="/tw/shensha/check" className="text-hw-water underline underline-offset-2 hover:opacity-80">
+              <Link href="/tw/shensha/check" className="text-hw-water-ink underline underline-offset-2 hover:opacity-80">
                 {H('免費查你的神煞')}
               </Link>
             </div>

@@ -105,7 +105,7 @@ export default async function JieQiPage({ params }: { params: Promise<{ name: st
         <div className="hw-c-box bg-gold/5! mb-6">
           <h2 className="hw-c-secTitle">🔮 {jq.name}与八字命理</h2>
           <p className="hw-c-body">{jq.bazi}</p>
-          <div className="mt-4 p-4 bg-white rounded-lg">
+          <div className="mt-4 p-4 bg-hw-surface rounded-lg">
             <p className="text-sm text-ink-light leading-relaxed">
               想知道自己是否出生在{jq.name}前后、月令与调候用神是什么？
               <Link href="/" className="hw-c-link">输入出生时辰免费排盘 →</Link>

@@ -114,7 +114,7 @@ export default async function EnJieQiPage({ params }: { params: Promise<{ name: 
           <div className="hw-c-box bg-gold/5! mb-6">
             <h2 className="hw-c-secTitle">{jq.name} and Bazi</h2>
             <p className="hw-c-body">{jq.bazi}</p>
-            <div className="mt-4 p-4 bg-white rounded-lg">
+            <div className="mt-4 p-4 bg-hw-surface rounded-lg">
               <p className="text-sm text-ink-light leading-relaxed">
                 Want to know whether you were born around {jq.name}, and what your month command and
                 Useful God are?{' '}

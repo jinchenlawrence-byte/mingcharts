@@ -135,7 +135,7 @@ export default function EnZiweiClient({ children }: { children?: import('react')
                 type="button"
                 onClick={() => runGenerate({ regen: true })}
                 disabled={loading}
-                className="px-5 py-2 rounded-full border border-gold/15 bg-white text-sm font-medium hover:border-ink transition disabled:opacity-50"
+                className="px-5 py-2 rounded-full border border-gold/15 bg-hw-surface text-sm font-medium hover:border-ink transition disabled:opacity-50"
               >
                 Regenerate this report
               </button>

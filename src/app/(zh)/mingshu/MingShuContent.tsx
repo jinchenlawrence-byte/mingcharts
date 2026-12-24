@@ -75,13 +75,13 @@ export default function MingShuContent() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <button
               onClick={scrollToForm}
-              className="bg-ink text-white px-8 py-3 rounded-full font-bold hover:opacity-85 transition"
+              className="bg-hw-solid text-hw-solid-fg px-8 py-3 rounded-full font-bold hover:opacity-85 transition"
             >
               立即生成我的命书 {FATEBOOK_PRICE}
             </button>
             <Link
               href="/"
-              className="bg-white text-ink px-8 py-3 rounded-full font-semibold border border-gold/20 hover:bg-gold/5 transition"
+              className="bg-hw-surface text-ink px-8 py-3 rounded-full font-semibold border border-gold/20 hover:bg-gold/5 transition"
             >
               先免费排盘
             </Link>
@@ -105,7 +105,7 @@ export default function MingShuContent() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {SECTIONS.map((s, i) => (
             <div key={s.title} className="hw-c-box p-5!">
-              <div className="text-amber-600 font-bold text-sm mb-2">
+              <div className="text-hw-amber-ink font-bold text-sm mb-2">
                 {String(i + 1).padStart(2, '0')}
               </div>
               <div className="font-bold text-ink mb-1">{s.title}</div>
@@ -160,7 +160,7 @@ export default function MingShuContent() {
       {/* 价格 */}
       <section className="hw-wrap py-10">
         <div className="max-w-3xl mx-auto">
-          <div className="bg-ink text-white rounded-xl p-8">
+          <div className="bg-hw-solid text-hw-solid-fg rounded-xl p-8">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
                 <h2 className="text-2xl font-bold mb-1">命书报告 {FATEBOOK_PRICE} / 次</h2>
@@ -170,7 +170,7 @@ export default function MingShuContent() {
               </div>
               <button
                 onClick={scrollToForm}
-                className="bg-white text-ink px-8 py-3 rounded-full font-bold hover:bg-gold/5 transition whitespace-nowrap"
+                className="bg-hw-surface text-ink px-8 py-3 rounded-full font-bold hover:bg-gold/5 transition whitespace-nowrap"
               >
                 立即获取
               </button>
@@ -191,7 +191,7 @@ export default function MingShuContent() {
               <details key={f.q} className="hw-c-box p-5! group">
                 <summary className="font-semibold text-ink cursor-pointer list-none flex justify-between items-center">
                   {f.q}
-                  <span className="text-amber-500 group-open:rotate-45 transition-transform">＋</span>
+                  <span className="text-hw-amber-ink group-open:rotate-45 transition-transform">＋</span>
                 </summary>
                 <p className="mt-3 text-sm text-ink-light leading-relaxed">{f.a}</p>
               </details>

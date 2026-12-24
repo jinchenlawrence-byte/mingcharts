@@ -102,7 +102,7 @@ export default function HemunThreePillarPanel({ r, locale }: { r: HemunResult; l
       {/* 两盘摘要（时柱显示未知，不补默认时刻） */}
       <div className="grid md:grid-cols-2 gap-4">
         <div className="hw-c-box">
-          <h3 className="hw-c-h3 text-hw-water mb-3">{L('男方命盘')}</h3>
+          <h3 className="hw-c-h3 text-hw-water-ink mb-3">{L('男方命盘')}</h3>
           <div className="grid grid-cols-4 gap-2 text-center">
             <PillarRow label="年柱" gz={r.male.ganZhi.year} locale={locale} />
             <PillarRow label="月柱" gz={r.male.ganZhi.month} locale={locale} />
@@ -112,7 +112,7 @@ export default function HemunThreePillarPanel({ r, locale }: { r: HemunResult; l
           <div className="text-xs text-ink-light text-center mt-2">{L('日主')} · {L(r.male.dayMaster)}</div>
         </div>
         <div className="hw-c-box">
-          <h3 className="hw-c-h3 text-cinnabar mb-3">{L('女方命盘')}</h3>
+          <h3 className="hw-c-h3 text-hw-cinnabar-ink mb-3">{L('女方命盘')}</h3>
           <div className="grid grid-cols-4 gap-2 text-center">
             <PillarRow label="年柱" gz={r.female.ganZhi.year} locale={locale} />
             <PillarRow label="月柱" gz={r.female.ganZhi.month} locale={locale} />
@@ -189,7 +189,7 @@ export default function HemunThreePillarPanel({ r, locale }: { r: HemunResult; l
       )}
 
       {/* 补时辰入口 */}
-      <div className="rounded-xl border border-gold/25 bg-white px-4 py-4 text-center">
+      <div className="rounded-xl border border-gold/25 bg-hw-surface px-4 py-4 text-center">
         <p className="text-sm text-ink mb-1">{L('补上出生时辰，可多看这五项')}</p>
         <p className="text-xs text-ink-light mb-3">
           {L('五行互补、配偶星旺衰、婚姻宫稳定度、十神互见、大运同步——这五项都要用到时柱。')}
@@ -236,7 +236,7 @@ export default function HemunThreePillarPanel({ r, locale }: { r: HemunResult; l
         <p className="text-xs text-ink-light mt-1">
           {L('只含日支与日主，不含出生信息。')}
         </p>
-        {shareMsg && <p className="text-xs text-cinnabar mt-1">{shareMsg}</p>}
+        {shareMsg && <p className="text-xs text-hw-cinnabar-ink mt-1">{shareMsg}</p>}
       </div>
     </div>
   )

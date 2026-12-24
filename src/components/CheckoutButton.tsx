@@ -143,7 +143,7 @@ export default function CheckoutButton({
         className={`w-full block text-center py-2.5 rounded-full font-semibold transition disabled:opacity-60 ${
           highlight
             ? 'bg-hw-water text-white hover:brightness-110'
-            : 'bg-ink text-white hover:brightness-110'
+            : 'bg-hw-solid text-hw-solid-fg hover:brightness-110'
         }`}
       >
         {loading ? (en ? 'Redirecting to checkout…' : L('正在跳转支付…')) : children}
@@ -165,7 +165,7 @@ export default function CheckoutButton({
           </p>
           <Link
             href={en ? '/en' : hant ? '/tw' : '/?returnTo=/pricing'}
-            className="inline-block bg-ink text-white px-4 py-1.5 rounded-full font-semibold hover:brightness-110 transition"
+            className="inline-block bg-hw-solid text-hw-solid-fg px-4 py-1.5 rounded-full font-semibold hover:brightness-110 transition"
           >
             {en ? 'Cast a free chart' : L('去免费排盘')}
           </Link>

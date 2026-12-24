@@ -147,7 +147,7 @@ export default function GuestCheckout({
         type="button"
         onClick={handleSubmit}
         disabled={loading || !available}
-        className="mt-2 w-full rounded-full bg-ink py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+        className="mt-2 w-full rounded-full bg-hw-solid py-2.5 text-sm font-semibold text-hw-solid-fg transition hover:brightness-110 disabled:opacity-60"
       >
         {!available ? copy.unavailable : loading ? `${copy.pay}…` : `${copy.pay} · ${price}`}
       </button>

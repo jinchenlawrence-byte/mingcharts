@@ -143,10 +143,10 @@ export default function EnPricingPage() {
               {['Four Pillars chart (stems, Ten Gods, Hidden Stems)', 'Conception · Life Palace · Body Palace',
                 'Strength assessment · structure typing', 'Nine Luck Pillars with start timing',
                 'All zodiac, solar-term and knowledge articles'].map((f) => (
-                <li key={f} className="flex gap-2"><span className="text-hw-water shrink-0">✓</span><span>{f}</span></li>
+                <li key={f} className="flex gap-2"><span className="text-hw-water-ink shrink-0">✓</span><span>{f}</span></li>
               ))}
             </ul>
-            <Link href="/en" className="block text-center py-2.5 rounded-full font-semibold bg-ink text-white hover:brightness-110">
+            <Link href="/en" className="block text-center py-2.5 rounded-full font-semibold bg-hw-solid text-hw-solid-fg hover:brightness-110">
               Cast a free chart →
             </Link>
             <p className="text-xs text-ink-light mt-2">English chart and English AI-written reports.</p>
@@ -170,7 +170,7 @@ export default function EnPricingPage() {
                 'Career & wealth / marriage / children & kin / health',
     `Includes ${ASK_PER_REPORT} AI follow-up questions (lifetime, never resets)`,
                 'Stored under "My Charts" for repeat viewing'].map((f) => (
-                <li key={f} className="flex gap-2"><span className="text-hw-water shrink-0">✓</span><span>{f}</span></li>
+                <li key={f} className="flex gap-2"><span className="text-hw-water-ink shrink-0">✓</span><span>{f}</span></li>
               ))}
             </ul>
             <CheckoutButton sku="fatebook" available={waffoProductId('fatebook', 'en') !== null} highlight authPath="/en/auth" locale="en" returnTo="/en/checkout/success">
@@ -190,17 +190,17 @@ export default function EnPricingPage() {
             <p className="text-sm text-ink-light">{SKU_EN.member_monthly.desc}</p>
             <ul className="space-y-2 text-sm text-ink/70 my-2">
               {SUBSCRIPTION_GRANTS.map((g) => (
-                <li key={g} className="flex gap-2"><span className="text-hw-water shrink-0">✓</span><span>{GRANT_EN[g]}</span></li>
+                <li key={g} className="flex gap-2"><span className="text-hw-water-ink shrink-0">✓</span><span>{GRANT_EN[g]}</span></li>
               ))}
-              <li className="flex gap-2"><span className="text-hw-water shrink-0">✓</span><span>{MEMBER_ASK_PER_MONTH} AI questions per month</span></li>
-              <li className="flex gap-2"><span className="text-hw-water shrink-0">✓</span><span>Annual membership {formatPriceUSD(SKUS.member_yearly.priceUSD)}/year (best value)</span></li>
-              <li className="flex gap-2"><span className="text-hw-water shrink-0">✓</span><span>Fate Book and annual reports are bought per use</span></li>
+              <li className="flex gap-2"><span className="text-hw-water-ink shrink-0">✓</span><span>{MEMBER_ASK_PER_MONTH} AI questions per month</span></li>
+              <li className="flex gap-2"><span className="text-hw-water-ink shrink-0">✓</span><span>Annual membership {formatPriceUSD(SKUS.member_yearly.priceUSD)}/year (best value)</span></li>
+              <li className="flex gap-2"><span className="text-hw-water-ink shrink-0">✓</span><span>Fate Book and annual reports are bought per use</span></li>
             </ul>
             <div className="space-y-3">
               {MEMBER_SKUS.map((s) => (
                 <div key={s.id} id={skuAnchorId(s.id)}>
                   <MembershipButton
-              className="w-full border border-ink/25 bg-white text-ink py-2.5 rounded-full font-semibold hover:bg-ink/5 transition disabled:opacity-60 disabled:cursor-not-allowed" plan={s.id === 'member_monthly' ? 'monthly' : 'yearly'} locale="en" />
+              className="w-full border border-ink/25 bg-hw-surface text-ink py-2.5 rounded-full font-semibold hover:bg-ink/5 transition disabled:opacity-70 disabled:cursor-not-allowed" plan={s.id === 'member_monthly' ? 'monthly' : 'yearly'} locale="en" />
                 </div>
               ))}
             </div>
@@ -275,7 +275,7 @@ export default function EnPricingPage() {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
             {SECTIONS.map((s, i) => (
               <div key={s} className="hw-c-tile text-center">
-                <div className="text-hw-water font-bold text-sm mb-1">{String(i + 1).padStart(2, '0')}</div>
+                <div className="text-hw-water-ink font-bold text-sm mb-1">{String(i + 1).padStart(2, '0')}</div>
                 <div className="font-semibold text-ink text-sm">{s}</div>
               </div>
             ))}
@@ -301,7 +301,7 @@ export default function EnPricingPage() {
                     <tr key={row.label}>
                       <td>{row.label}{row.note && <span className="ml-2 text-xs text-ink-light whitespace-normal">{row.note}</span>}</td>
                       {cells.map((on, i) => (
-                        <td key={i}>{on ? <span className="text-hw-water">✓</span> : <span className="text-ink-light">—</span>}</td>
+                        <td key={i}>{on ? <span className="text-hw-water-ink">✓</span> : <span className="text-ink-light">—</span>}</td>
                       ))}
                     </tr>
                   )
@@ -318,7 +318,7 @@ export default function EnPricingPage() {
               <details key={f.q} className="hw-c-box group">
                 <summary className="font-semibold text-ink cursor-pointer list-none flex justify-between items-center">
                   {f.q}
-                  <span className="text-hw-water group-open:rotate-45 transition-transform">＋</span>
+                  <span className="text-hw-water-ink group-open:rotate-45 transition-transform">＋</span>
                 </summary>
                 <p className="mt-3 text-sm text-ink-light leading-relaxed">{f.a}</p>
               </details>

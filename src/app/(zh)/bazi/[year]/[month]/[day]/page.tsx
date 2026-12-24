@@ -156,7 +156,7 @@ export default async function DayPage({ params }: { params: Promise<{ year: stri
               <div key={p.label} className="text-center">
                 <div className="text-xs text-ink-light mb-1">{p.label}</div>
                 <div className="text-2xl font-bold text-ink">{p.ganZhi}</div>
-                <div className="text-xs text-amber-600">{p.tenGodGan}</div>
+                <div className="text-xs text-hw-amber-ink">{p.tenGodGan}</div>
                 <div className="text-xs text-ink-light mt-1">
                   {p.cangGan.map((g, i) => (
                     <span key={i}>{g}({p.tenGodCangGan[i]}) </span>

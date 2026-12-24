@@ -62,13 +62,13 @@ export default function PartnerApplyForm({ hant = false }: { hant?: boolean }) {
         <label className="block">
           <span className="text-ink-light">{t('称呼', '稱呼')} *</span>
           <input value={form.name} onChange={set('name')} maxLength={40} required
-            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-white" />
+            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-hw-surface" />
         </label>
 
         <label className="block">
           <span className="text-ink-light">{t('联系方式类型', '聯絡方式類型')} *</span>
           <select value={form.contactKind} onChange={set('contactKind')}
-            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-white">
+            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-hw-surface">
             {CONTACT_KINDS.map((k) => (
               <option key={k.v} value={k.v}>{k.label}</option>
             ))}
@@ -79,20 +79,20 @@ export default function PartnerApplyForm({ hant = false }: { hant?: boolean }) {
           <span className="text-ink-light">{t('联系方式', '聯絡方式')} *</span>
           <input value={form.contact} onChange={set('contact')} maxLength={120} required
             placeholder={form.contactKind === 'email' ? 'you@example.com' : t('ID 或号码', 'ID 或號碼')}
-            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-white" />
+            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-hw-surface" />
         </label>
 
         <label className="block">
           <span className="text-ink-light">{t('平台 / 账号（选填）', '平台／帳號（選填）')}</span>
           <input value={form.channel} onChange={set('channel')} maxLength={120}
             placeholder="IG @xxx / 小紅書 / YouTube"
-            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-white" />
+            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-hw-surface" />
         </label>
 
         <label className="block">
           <span className="text-ink-light">{t('每月接单量', '每月接單量')} *</span>
           <select value={form.volume} onChange={set('volume')}
-            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-white">
+            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-hw-surface">
             {VOLUMES.map((v) => (
               <option key={v} value={v}>{v} {t('份', '份')}</option>
             ))}
@@ -103,7 +103,7 @@ export default function PartnerApplyForm({ hant = false }: { hant?: boolean }) {
           <span className="text-ink-light">{t('客群地区（选填）', '客群地區（選填）')}</span>
           <input value={form.region} onChange={set('region')} maxLength={40}
             placeholder={t('台湾 / 香港 / 马来西亚 / 北美…', '台灣／香港／馬來西亞／北美…')}
-            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-white" />
+            className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-hw-surface" />
         </label>
       </div>
 
@@ -118,7 +118,7 @@ export default function PartnerApplyForm({ hant = false }: { hant?: boolean }) {
       <label className="block mt-3 text-sm">
         <span className="text-ink-light">{t('想说的话（选填）', '想說的話（選填）')}</span>
         <textarea value={form.note} onChange={set('note')} maxLength={1000} rows={3}
-          className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-white"
+          className="mt-1 w-full border border-gold/20 rounded px-3 py-2 bg-hw-surface"
           placeholder={t('你的客群、主要看哪些品类、现在怎么交付…', '你的客群、主要看哪些品類、現在怎麼交付…')} />
       </label>
 

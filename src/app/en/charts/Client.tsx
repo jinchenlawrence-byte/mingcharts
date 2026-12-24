@@ -146,7 +146,7 @@ export default function EnChartsClient() {
           <h1 className="hw-c-h1">My charts</h1>
           <button
             onClick={() => router.push('/en')}
-            className="bg-ink text-white px-4 py-2 rounded-full text-sm font-semibold hover:opacity-85 transition"
+            className="bg-hw-solid text-hw-solid-fg px-4 py-2 rounded-full text-sm font-semibold hover:opacity-85 transition"
           >
             + New chart
           </button>
@@ -158,7 +158,7 @@ export default function EnChartsClient() {
             {rows.length >= limit && (
               <>
                 {' — limit reached, '}
-                <Link href={pricingFocusHref('en', 'member_monthly')} className="text-hw-water hover:underline">
+                <Link href={pricingFocusHref('en', 'member_monthly')} className="text-hw-water-ink hover:underline">
                   upgrade
                 </Link>
                 {' to save more'}

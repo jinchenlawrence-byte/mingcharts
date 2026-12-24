@@ -66,7 +66,7 @@ function PersonFields({
   L: (s: string) => string
 }) {
   const set = (patch: Partial<BirthForm>) => onChange({ ...value, ...patch })
-  const titleCls = accent === 'blue' ? 'text-hw-water' : 'text-hw-fire-ink'
+  const titleCls = accent === 'blue' ? 'text-hw-water-ink' : 'text-hw-fire-ink'
   return (
     <div className="hw-c-box">
       <h3 className={`font-semibold mb-3 ${titleCls}`}>{title}</h3>
@@ -357,7 +357,7 @@ export default function PartnerWorkspace({ locale }: { locale: OutputLocale }) {
             <div className="flex flex-wrap items-center gap-2 mt-1">
               <input readOnly value={done.shareUrl} className="hw-c-input flex-1 min-w-[260px]" />
               <button type="button" onClick={() => copyText(done.shareUrl)}
-                className="px-4 py-2 rounded-full border border-gold/20 bg-white text-sm font-medium hover:border-ink transition">
+                className="px-4 py-2 rounded-full border border-gold/20 bg-hw-surface text-sm font-medium hover:border-ink transition">
                 {copied === done.shareUrl ? L('已复制') : L('复制链接')}
               </button>
             </div>
@@ -454,7 +454,7 @@ export default function PartnerWorkspace({ locale }: { locale: OutputLocale }) {
                           className="text-xs underline text-ink/70 hover:text-ink">{L('打开')}</a>
                       )}
                       <button type="button" onClick={() => ensureShareLink(row)}
-                        className="px-3 py-1.5 rounded-full border border-gold/20 bg-white text-xs font-medium hover:border-ink transition">
+                        className="px-3 py-1.5 rounded-full border border-gold/20 bg-hw-surface text-xs font-medium hover:border-ink transition">
                         {copied && copied === row.share_url ? L('已复制') : L('复制链接')}
                       </button>
                     </div>
