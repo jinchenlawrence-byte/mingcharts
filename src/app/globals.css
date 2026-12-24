@@ -2,6 +2,10 @@
 
 /* ── 水墨现代色彩体系 ── */
 :root {
+  /* ★ 2026-12-24：原生控件（select 弹层 / datalist / 滚动条 / 日期选择器）的配色开关。
+     不给它，暗色主题下 <option> 仍按浅色画布渲染 —— 页面的浅色字压白底，
+     /tw 排盘页「出生地」下拉实测 1.17:1。暗色分支见 prefers-color-scheme。 */
+  color-scheme: light;
   /* ★ 2026-11-09 方案 B：页面底色只留一个来源 --hw-bg。
      --background 是 Tailwind 的 bg-background 入口，这里直接指向同一令牌，
      防止再出现第二套页面底色。 */
@@ -233,6 +237,8 @@ html[lang="zh-CN"] {
 
 @media (prefers-color-scheme: dark) {
   :root {
+    /* 原生控件弹层跟随暗色画布（否则浅字压白底，实测 1.17:1） */
+    color-scheme: dark;
     --background: var(--hw-bg);
     --foreground: #ececf6;
     --color-paper: #12122a;
@@ -545,6 +551,11 @@ h1, h2, h3, .font-serif-sc {
 .hw-txt {
   text-align: left;
   padding: 12px 14px;
+}
+/* 原生下拉/输入建议的选项：成对给「底 + 字」，不依赖浏览器默认画布 */
+.hw-page option {
+  background-color: var(--hw-surface);
+  color: var(--hw-ink);
 }
 .hw-sel:focus,
 .hw-txt:focus {

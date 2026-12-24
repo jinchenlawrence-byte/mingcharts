@@ -98,6 +98,10 @@ const CLASS = {
   'text-ok-ink': '--ok-ink',
   'text-gold': '--color-gold',
   'text-cinnabar': '--color-cinnabar',
+  // Tailwind 调色板的深灰/黑：在暗色令牌面上就是「深底深字」（FAQ 标题、浮层行）
+  'text-gray-700': '#374151',
+  'text-gray-800': '#1f2937',
+  'text-gray-900': '#111827',
 }
 
 const BG = Object.keys(CLASS).filter((c) => c.startsWith('bg-'))
@@ -160,6 +164,41 @@ for (const file of walk(SRC)) {
       }
     }
   })
+}
+
+// ── 3. 原生控件弹层（select / datalist）──
+// 背景：弹层由浏览器画，DOM 里只有 <option>；选项字色取 select 的计算 color，
+// 弹层底色取 color-scheme 决定的画布。暗色主题若没声明 color-scheme: dark，
+// 弹层仍是白底 —— 页面的浅色字压白底，/tw 出生地下拉实测 1.17:1。
+// 所以这里断言两件事：暗色块内有 color-scheme: dark，且 .hw-page option 成对给底与字。
+{
+  const cssText = readFileSync(CSS, 'utf8')
+  const darkStart = cssText.indexOf('@media (prefers-color-scheme: dark)')
+  const darkRoot = darkStart >= 0 ? cssText.slice(darkStart, cssText.indexOf('\n}', darkStart)) : ''
+  // 注意：不能直接搜 "color-scheme: dark" —— 它会命中 @media (prefers-color-scheme: dark) 本身，
+  // 必须限定成一条声明（前面是 { 或 ;，后面带分号）。
+  if (!/^\s*color-scheme:\s*dark\s*;/m.test(darkRoot)) {
+    fails.push('globals.css  ::  暗色块缺少 color-scheme: dark —— 原生 select/datalist 弹层会按浅色画布绘制（浅字压白底）')
+  }
+  if (!/^\s*color-scheme:\s*light/m.test(cssText)) {
+    fails.push('globals.css  ::  :root 缺少 color-scheme: light —— 原生控件弹层配色不受控')
+  }
+  const optRule = cssText.match(/\.hw-page option\s*\{([^}]*)\}/)
+  if (!optRule) {
+    fails.push('globals.css  ::  缺少 .hw-page option 规则 —— 原生下拉选项没有成对的底/字')
+  } else {
+    const body = optRule[1]
+    if (!/background-color:/.test(body) || !/(?<!background-)color:/.test(body)) {
+      fails.push('globals.css  ::  .hw-page option 必须同时声明 background-color 与 color')
+    }
+    for (const scheme of ['light', 'dark']) {
+      const fg = hex('var(--hw-ink)', scheme)
+      const bg = hex('var(--hw-surface)', scheme)
+      if (!fg || !bg) continue
+      const r = ratio(fg, bg)
+      if (r < MIN) fails.push(`globals.css  ::  [${scheme}] 原生 option 字/底 = ${r.toFixed(2)}:1 < ${MIN}:1`)
+    }
+  }
 }
 
 if (fails.length) {

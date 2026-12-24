@@ -184,6 +184,77 @@ const SCANNER = String.raw`
 })()
 `
 
+// ── 原生控件弹层扫描器（select / datalist）──
+// 背景：/tw 排盘页「出生地」是原生 <select>，弹层由浏览器渲染，DOM 里只有 <option>。
+// 选项文字取的是 select 的计算 color，而弹层底由 color-scheme 决定；
+// 暗色主题下若没声明 color-scheme: dark，弹层仍是白底 → 浅字压白底。
+const NATIVE_SCANNER = String.raw`
+(() => {
+  const cv = document.createElement('canvas'); cv.width = 1; cv.height = 1;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  const parse = (s) => {
+    if (!s) return null;
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0)';
+    ctx.fillStyle = String(s).trim();
+    if (ctx.fillStyle === 'rgba(0, 0, 0, 0)') return null;
+    ctx.fillRect(0, 0, 1, 1);
+    const d = ctx.getImageData(0, 0, 1, 1).data;
+    if (!d[3]) return null;
+    return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
+  };
+  const lin = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+  const lum = (c) => 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const hex = (c) => '#' + [c.r, c.g, c.b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const sel = (el) => {
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += '#' + el.id;
+    else s += [...el.classList].slice(0, 2).map((c) => '.' + c).join('');
+    return s;
+  };
+  const DARK_CANVAS = { r: 27, g: 27, b: 27, a: 1 };
+  const LIGHT_CANVAS = { r: 255, g: 255, b: 255, a: 1 };
+
+  const out = [];
+  const targets = [...document.querySelectorAll('select, input[list]')];
+  for (const el of targets) {
+    const cs = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    if (rect.width < 2 || rect.height < 2 || cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const scheme = cs.colorScheme || 'normal';
+    const darkScheme = /dark/.test(scheme) && !/^light$/.test(scheme);
+    let opts = [];
+    let listKind = 'select';
+    if (el.tagName === 'SELECT') opts = [...el.options];
+    else {
+      const dl = document.getElementById(el.getAttribute('list'));
+      if (dl) { opts = [...dl.querySelectorAll('option')]; listKind = 'datalist' }
+    }
+    if (!opts.length) continue;
+    // 弹层底：option 自己声明了不透明底色就用它，否则按 color-scheme 判浏览器默认画布
+    const optBg = parse(getComputedStyle(opts[0]).backgroundColor);
+    const popupBg = optBg && optBg.a > 0.99 ? optBg : darkScheme ? DARK_CANVAS : LIGHT_CANVAS;
+    // 选项文字：option 自己的 color（多数 UA 继承 select 的 color）
+    const optFg = parse(getComputedStyle(opts[0]).color) || parse(cs.color);
+    if (!optFg) continue;
+    const fg = optFg.a < 1 ? { ...optFg, a: 1 } : optFg;
+    const ratio = contrast(fg, popupBg);
+    out.push({
+      sel: sel(el),
+      kind: listKind,
+      options: opts.length,
+      fg: hex(fg) + (optFg.a < 1 ? ' (a' + optFg.a.toFixed(2) + ')' : ''),
+      bg: hex(popupBg) + (optBg && optBg.a > 0.99 ? ' (option 显式底色)' : ' (color-scheme=' + scheme + ')'),
+      scheme,
+      ratio: +ratio.toFixed(2),
+      need: 4.5,
+    });
+  }
+  return out;
+})()
+`
+
 // ── 极简 CDP 客户端（WebSocket + 请求 id 表）──
 class Cdp {
   constructor(ws) {
@@ -316,7 +387,13 @@ async function main() {
       report.push({ route, error: res.exceptionDetails.text })
       continue
     }
-    report.push({ route, ...res.result.value })
+    const nat = await cdp.send('Runtime.evaluate', {
+      expression: NATIVE_SCANNER,
+      returnByValue: true,
+      awaitPromise: false,
+    })
+    const native = nat.exceptionDetails ? [] : nat.result.value || []
+    report.push({ route, ...res.result.value, native })
   }
 
   ws.close()
@@ -327,6 +404,12 @@ async function main() {
     console.log('\n=== ' + r.route + '  [scheme=' + SCHEME + ']')
     if (r.error) { console.log('  扫描失败：' + r.error); continue }
     console.log(`   可见文本节点 ${r.seen} 个，达标 ${r.pass} 个，不达标 ${r.fails.length} 组`)
+    for (const n of r.native || []) {
+      const bad = n.ratio < n.need
+      console.log(
+        `   原生控件弹层 ${bad ? '✗' : '✓'} ${n.sel} [${n.kind}] 选项×${n.options}  ${n.fg} / ${n.bg}  ${n.ratio.toFixed(2)}:${n.need}  color-scheme=${n.scheme}`,
+      )
+    }
     if (!r.fails.length) continue
     if (DUMP_ALL) { console.log('   （--dump：全部节点已写入 JSON，略）'); continue }
     console.log('   ' + '选择器'.padEnd(52) + '文案'.padEnd(14) + '前景/背景'.padEnd(24) + '比值(需)')
@@ -339,13 +422,19 @@ async function main() {
   }
 
   const fails = report.reduce((n, r) => n + (r.fails ? r.fails.length : 0), 0)
+  const nativeFails = report.reduce(
+    (n, r) => n + (r.native || []).filter((x) => x.ratio < x.need).length,
+    0,
+  )
   if (JSON_OUT) {
     mkdirSync(dirname(JSON_OUT), { recursive: true })
     writeFileSync(JSON_OUT, JSON.stringify({ scheme: SCHEME, base: BASE, report }, null, 2), 'utf8')
     console.log('\nJSON → ' + JSON_OUT)
   }
-  console.log('\n' + (fails ? `SCAN_FAIL  ${fails} 组低于门槛` : 'SCAN_PASS  全部达标'))
-  process.exit(fails ? 1 : 0)
+  console.log(
+    '\n' + (fails + nativeFails ? `SCAN_FAIL  文本 ${fails} 组 / 原生控件 ${nativeFails} 组低于门槛` : 'SCAN_PASS  全部达标'),
+  )
+  process.exit(fails + nativeFails ? 1 : 0)
 }
 
 main().catch((e) => {

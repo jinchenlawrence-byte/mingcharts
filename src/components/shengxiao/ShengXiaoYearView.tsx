@@ -221,7 +221,7 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
           <div className="space-y-4 text-sm">
             {copy.faq.map((item) => (
               <div key={item.q}>
-                <h3 className="font-semibold text-gray-800 mb-1">{item.q}</h3>
+                <h3 className="font-semibold text-ink mb-1">{item.q}</h3>
                 <p className="text-ink-light leading-relaxed">{item.a}</p>
               </div>
             ))}

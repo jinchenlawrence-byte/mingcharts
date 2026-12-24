@@ -275,7 +275,7 @@ export default function BirthPlacePicker({
                     className="block w-full px-3 py-2 text-left text-sm hover:bg-paper-dark/30"
                     onMouseDown={e => { e.preventDefault(); commitCity(h.city.id) }}
                   >
-                    <span className="font-medium text-gray-800">{L(h.city.name)}</span>
+                    <span className="font-medium text-ink">{L(h.city.name)}</span>
                     <span className="ml-2 text-xs text-ink-light">
                       {L(h.city.countryName)} · {L(h.city.admin1Name)}
                     </span>
