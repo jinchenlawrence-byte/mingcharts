@@ -95,8 +95,9 @@ export default async function MonthPage({ params }: { params: Promise<{ year: st
         </p>
 
         {/* ★ 2026-11-05（B 方案）：30 个日页链接折叠起来，默认不渲染 ——
-            日页是站内工具（noindex、不进 sitemap、robots 已挡），
-            写进服务端 HTML 只会让抓取方发现它们，而每条日页都是 force-dynamic。
+            日页是站内工具（noindex、不进 sitemap；robots.txt 不屏蔽，11/06 已撤销那条
+            Disallow，否则 Google 读不到 noindex），
+            写进服务端 HTML 只会让抓取方继续发现它们，而每条日页都是 force-dynamic。
             需要的人点「展开整月」即可。 */}
         <MonthDays year={year} month={month} days={days} />
 
