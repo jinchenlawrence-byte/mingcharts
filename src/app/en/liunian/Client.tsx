@@ -2,6 +2,12 @@
 
 import { GENUINE_AI_SOURCE } from '@/lib/reportGate'
 import { isReportPaid } from '@/lib/reportAccess'
+import { useEffect } from 'react'
+import { linkedInput } from '@/lib/chartAnnual'
+import { zonedNow } from '@/lib/liunianFree'
+import { track } from '@/lib/track'
+import AnnualSample from '@/components/AnnualSample'
+import { SKUS, formatPriceUSD } from '@/lib/pricing'
 import { useState } from 'react'
 import Link from 'next/link'
 import BirthPlacePicker from '@/components/BirthPlacePicker'
@@ -23,7 +29,7 @@ const TITLES: Record<string, string> = {
 }
 
 function yearOptions() {
-  const y = new Date().getFullYear()
+  const y = zonedNow(null).year
   return [
     { year: y, label: `${y} · This year` },
     { year: y + 1, label: `${y + 1} · Next year` },
@@ -71,7 +77,21 @@ export default function EnLiunianClient({ children }: { children?: import('react
     year: '', month: '', day: '', hour: '', minute: '', gender: 1 as 1 | 0,
   })
   const [birth, setBirth] = useState<BirthPlaceValue>({ mode: 'none' })
-  const [targetYear, setTargetYear] = useState<number>(new Date().getFullYear())
+  const [targetYear, setTargetYear] = useState<number>(zonedNow(null).year)
+  const [prefilled, setPrefilled] = useState(false)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const current = zonedNow(null).year
+    const year = Number(params.get('year'))
+    if (params.getAll('year').length === 1 && Number.isInteger(year) && year >= current && year <= current + 2) setTargetYear(year)
+    const input = linkedInput(params, 'en', current)
+    if (input) {
+      setFormData(input.formData)
+      setBirth(input.birth)
+      setPrefilled(true)
+    }
+  }, [])
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [data, setData] = useState<LiunianResultData | null>(null)
@@ -87,6 +107,7 @@ export default function EnLiunianClient({ children }: { children?: import('react
   }
 
   const runGenerate = async (force: boolean) => {
+    if (!force) track('annual_attempt')
     setLoading(true)
     setError('')
     setSaved(null)
@@ -117,12 +138,15 @@ export default function EnLiunianClient({ children }: { children?: import('react
       const json = await res.json()
       if (json.success) {
         setData(json.data as LiunianResultData)
+        if (!force) track(isReportPaid('annual', json.data) ? 'annual_full_ready' : 'annual_preview_ready')
         setSaved(!!json.reportId)
         setReportId(typeof json.reportId === 'string' ? json.reportId : null)
       } else {
+        if (!force) track('annual_rejected')
         setError('Could not generate the annual report. Please try again.')
       }
     } catch {
+      if (!force) track('annual_error')
       setError('Network error. Please try again.')
     } finally {
       setLoading(false)
@@ -145,6 +169,10 @@ export default function EnLiunianClient({ children }: { children?: import('react
           </p>
         </header>
 
+        <AnnualSample locale="en" />
+        <div id="annual-details" className="scroll-mt-20">
+          {prefilled && <p role="status" className="hw-note text-center">{formData.hour === '' ? 'Please add your birth hour.' : 'Review your birth details before continuing.'}</p>}
+        </div>
         <form onSubmit={handleSubmit} className="hw-narrow">
           <div className="hw-c-box">
             <h2 className="hw-c-secTitle">Birth details</h2>
@@ -165,7 +193,7 @@ export default function EnLiunianClient({ children }: { children?: import('react
               </div>
             </div>
             <div className="mt-2">
-              <BirthPlacePicker value={birth} onChange={setBirth} accent="rose" locale="en" />
+              <BirthPlacePicker key={birth.mode === 'city' ? birth.cityId : 'manual'} value={birth} onChange={setBirth} accent="rose" locale="en" />
             </div>
             <div className="mt-3">
               <label className="hw-f">Target year</label>
@@ -175,11 +203,12 @@ export default function EnLiunianClient({ children }: { children?: import('react
             </div>
             <p className="mt-4 text-center">
               <button type="submit" disabled={loading} className="hw-c-btnBig">
-                {loading ? 'Generating the report… (usually under 30 seconds)' : 'Start the annual reading'}
+                {loading ? 'Generating the report… (usually under 30 seconds)' : 'Preview my ' + targetYear + ' report for free'}
               </button>
             </p>
             {error && <p className="hw-c-err text-center">{error}</p>}
           </div>
+          <p className="hw-note text-center">Preview for free. Full access for three years costs {formatPriceUSD(SKUS.annual_report.priceUSD)} once and is separate from membership. If already unlocked, your full report will open.</p>
           <p className="hw-alert hw-alert--note text-center">For reference and entertainment only. Not a basis for any major decision.</p>
         </form>
 

@@ -34,6 +34,14 @@ export async function generateMetadata({
   if (roc == null) return { title: '民國年次未找到' }
   const r = rocRow(roc)
   const ageText = r.ageMin === r.ageMax ? `${r.ageMax}` : `${r.ageMin}–${r.ageMax}`
+  // Keep the other birth cohorts on the existing snippet for comparison.
+  if ([63, 69, 86].includes(roc)) {
+    return {
+      title: `${roc}年次今年幾歲？${AGE_REF_YEAR}年生日後${r.ageMax}歲，生日前${r.ageMin}歲`,
+      description: `民國${roc}年次是西元${r.year}年出生。${AGE_REF_YEAR}年生日當天起滿${r.ageMax}歲，生日前是${r.ageMin}歲，虛歲${r.xu}歲。另附前後年次對照表，並說明立春前後的生肖怎麼算。`,
+      alternates: { canonical: `/tw/age/${roc}` },
+    }
+  }
   return {
     title: `民國${roc}年次幾歲？${r.year}年出生，${AGE_REF_YEAR}年實歲${ageText}、虛歲${r.xu}`,
     description: `民國 ${roc} 年次等於西元 ${r.year} 年，生肖屬${r.name}。${AGE_REF_YEAR} 年實歲 ${ageText} 歲、虛歲 ${r.xu} 歲，附民國與西元換算公式及前後年次對照。`,

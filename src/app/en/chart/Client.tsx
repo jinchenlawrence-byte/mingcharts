@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import SaveChart from '@/components/SaveChart'
 import ShareLink from '@/components/ShareLink'
 import CheckoutButton from '@/components/CheckoutButton'
+import ChartAnnual from '@/components/ChartAnnual'
 import ChartPaywallBar, { PaywallViewTracker } from '@/components/ChartPaywallBar'
 import AskPanel from '@/components/AskPanel'
 import { getSupabase } from '@/lib/supabase'
@@ -172,6 +173,7 @@ export default function EnChartClient() {
 
         {/* First-screen paywall (2026-11-17): what you can buy, the price and where to click
             right after the four pillars. The existing bottom unlock block is kept as is. */}
+        <ChartAnnual chart={chart} locale="en" />
         {!chart.analysis.isPaid && (
           <ChartPaywallBar
             locale="en"

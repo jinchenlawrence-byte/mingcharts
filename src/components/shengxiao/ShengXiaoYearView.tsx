@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import PaipanCta from '@/components/PaipanCta'
 import BirthQuickForm from '@/components/BirthQuickForm'
+import AnnualSample from '@/components/AnnualSample'
+import AnnualReportLink from './AnnualReportLink'
 import { LIUNIAN_YEARS, getLiunian, LIUNIAN_2027_DETAIL } from '@/lib/shengxiaoData'
 import type { ShengXiao } from '@/lib/shengxiaoData'
 import { getShengXiaoEn } from '@/lib/shengxiaoEn'
@@ -144,11 +146,8 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
   const copy = intent ? { ...base, h1: intent.h1, relationText: intent.intro } : base
   const prevYear = LIUNIAN_YEARS[LIUNIAN_YEARS.indexOf(year) - 1]
   const nextYear = LIUNIAN_YEARS[LIUNIAN_YEARS.indexOf(year) + 1]
-  // 2026-12-01 首屏表單曝光實驗（A/B）：僅繁體 2027 共 12 頁上實驗組。
-  // 位置：把排盤表單提到麵包屑之後、H1 之前；視覺：走 BirthQuickForm 的 prominent 強調模式
-  // （外框／底色／CTA 放大＋引導標籤與引導句，不刪任何既有文字）。
-  // 對照組：繁體 2028 共 12 頁刻意保持原樣（表單仍在 H1 之後、無強調樣式），
-  // 其餘 60 頁與簡體／英文樹完全不變（順序、樣式、文案一字不動）。
+  // Keep the 2027 Hant form placement. In 2028 the free form stays below the headline.
+  const showAnnual = year === 2028 || (locale === 'zh-Hant' && year === 2027)
   const emphasizeForm = locale === 'zh-Hant' && year === 2027
 
   return (
@@ -165,7 +164,18 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
         </nav>
 
         {emphasizeForm && (
-          <BirthQuickForm locale={locale} chartPath={pathForLang('/chart', locale)} prominent />
+          <>
+            <BirthQuickForm annualYear={year} locale={locale} chartPath={pathForLang('/chart', locale)} prominent />
+            <aside className="hw-c-box mb-6" aria-label="個人年運報告">
+              <h2 className="hw-c-secTitle">同樣的生肖，為什麼每個人的 2027 年都不同？</h2>
+              <p className="text-sm text-ink-light leading-relaxed">
+                生肖只看出生年。個人年運報告結合你的出生年月日時與大運，逐月解讀今年、明年和後年的變化。
+              </p>
+              <AnnualReportLink locale={locale} year={2027} position="top" href={copy.annualHref}>
+                {`查看個人年運報告 · ${formatPriceUSD(SKUS.annual_report.priceUSD)}／次，含三年 →`}
+              </AnnualReportLink>
+            </aside>
+          </>
         )}
 
         <div className="hw-c-box mb-6 hw-y-hero">
@@ -180,9 +190,24 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
         </div>
 
         {/* 首屏排盘入口：生肖只是 1/12，先让用户拿到自己的盘（2026-11-11）
-            2026-12-01：繁体 2027 已把表单提到 H1 之前，这里不再重复渲染；2028 为对照组仍走这里。 */}
+            2026-12-01：繁体 2027 已把表单提到 H1 之前，这里不再重复渲染；2028 保持原来的表单位置。 */}
         {!emphasizeForm && (
-          <BirthQuickForm locale={locale} chartPath={pathForLang('/chart', locale)} className={locale === 'en' ? 'hw-y-form' : ''} />
+          <BirthQuickForm annualYear={year} locale={locale} chartPath={pathForLang('/chart', locale)} className={locale === 'en' ? 'hw-y-form' : ''} />
+        )}
+
+        {year === 2028 && (
+          <aside className="hw-c-box mb-6" aria-label={locale === 'en' ? 'Personal annual report' : locale === 'zh-Hant' ? '個人年運報告' : '个人年运报告'}>
+            <h2 className="hw-c-secTitle">{locale === 'en' ? 'What does 2028 mean for your own chart?' : locale === 'zh-Hant' ? '你的八字，怎麼看 2028 年？' : '你的八字，怎么看 2028 年？'}</h2>
+            <p className="text-sm text-ink-light leading-relaxed">
+              {locale === 'en' ? 'Explore career, relationships and monthly themes using your birth date and time. Preview the report for free before buying.'
+                : locale === 'zh-Hant' ? '結合出生年月日時，看看工作、人際關係和每月節奏。先免費試讀，再決定是否解鎖。'
+                  : '结合出生年月日时，看看工作、人际关系和每月节奏。先免费试读，再决定是否解锁。'}
+            </p>
+            <AnnualSample locale={locale} />
+            <AnnualReportLink locale={locale} year={year} position="top" href={copy.annualHref}>
+              {`${locale === 'en' ? 'Preview 2028 · Full report' : locale === 'zh-Hant' ? '試讀 2028 年運 · 完整版' : '试读 2028 年运 · 完整版'} ${formatPriceUSD(SKUS.annual_report.priceUSD)}${locale === 'en' ? ' for three years' : '／次，含三年'} →`}
+            </AnnualReportLink>
+          </aside>
         )}
 
         {copy.sections.map(([title, body]) => (
@@ -258,7 +283,9 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
           <PaipanCta href={copy.ctaHref} slot="shengxiao_year_bottom" className="hw-c-btnBig">{copy.ctaLabel}</PaipanCta>
           <p className="mt-4 text-sm text-ink-light">
             {copy.annualPrefix}
-            <Link href={copy.annualHref} className="hw-c-link">{copy.annualLabel}</Link>
+            {showAnnual
+              ? <AnnualReportLink locale={locale} year={year} position="bottom" href={copy.annualHref}>{copy.annualLabel}</AnnualReportLink>
+              : <Link href={copy.annualHref} className="hw-c-link">{copy.annualLabel}</Link>}
           </p>
         </div>
 
@@ -419,7 +446,7 @@ function zhCopy(locale: 'zh-Hans' | 'zh-Hant', sx: ShengXiao, year: number): Yea
     annualLabel: hant
       ? `直接生成 ${year} 年年運報告（${formatPriceUSD(SKUS.annual_report.priceUSD)}，一次覆蓋今年／明年／後年三年，各含流月節奏）→`
       : `或直接生成 ${year} 年年运报告（${formatPriceUSD(SKUS.annual_report.priceUSD)}，一次覆盖今年/明年/后年三年，各含流月节奏）→`,
-    annualHref: pathForLang('/liunian', locale),
+    annualHref: pathForLang('/liunian', locale) + '?year=' + year,
     disclaimer: hant
       ? '本文為傳統命理民俗內容，僅供參考娛樂，不構成任何決策建議。'
       : '本文为传统命理民俗内容，仅供参考娱乐，不构成任何决策建议。',
@@ -496,7 +523,7 @@ function enCopy(sx: ShengXiao, year: number): YearCopy {
     related: [
       { href: `/en/shengxiao/${sx.slug}`, label: `${name}: personality, career, wealth and compatibility` },
       { href: '/en/shengxiao', label: 'All twelve Chinese zodiac signs' },
-      { href: '/en/liunian', label: `Generate a personal annual report for ${year}` },
+      { href: '/en/liunian?year=' + year, label: `Generate a personal annual report for ${year}` },
     ],
     ctaTitle: `Want a sharper read on ${year}?`,
     ctaBody:
@@ -505,7 +532,7 @@ function enCopy(sx: ShengXiao, year: number): YearCopy {
     ctaHref: '/en',
     annualPrefix: 'Or ',
     annualLabel: `generate the ${year} annual report (${formatPriceUSD(SKUS.annual_report.priceUSD)}, covering this year, next year and the year after, with monthly rhythm) →`,
-    annualHref: '/en/liunian',
+    annualHref: '/en/liunian?year=' + year,
     disclaimer: 'This material follows traditional Chinese folk practice and is offered for reference and entertainment only. It is not a basis for financial, medical or legal decisions.',
     disclaimerClass: 'hw-alert hw-alert--note text-center mt-6',
   }

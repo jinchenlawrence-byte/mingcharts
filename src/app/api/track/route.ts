@@ -6,7 +6,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabase } from '@/lib/supabase'
 
+import { conversionEvents } from '@/lib/conversionEvents'
+
+const noProps = new Set<string>(conversionEvents)
 const ALLOWED = new Set([
+  ...conversionEvents,
   'page_view',
   'paipan_cta_click',
   'paipan_submit',
@@ -42,7 +46,7 @@ export async function POST(req: NextRequest) {
 
   // props 只留短标量（最多 8 个键），字符串截断到 120 字符
   const props: Record<string, string | number | boolean> = {}
-  const rawProps = body?.props
+  const rawProps = noProps.has(name) ? undefined : body?.props
   if (rawProps && typeof rawProps === 'object' && !Array.isArray(rawProps)) {
     for (const [key, value] of Object.entries(rawProps).slice(0, 8)) {
       const k = key.slice(0, 32)

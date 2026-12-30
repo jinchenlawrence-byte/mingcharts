@@ -14,6 +14,7 @@ import Nav from '@/components/Nav'
 import SaveChart from '@/components/SaveChart'
 import ShareLink from '@/components/ShareLink'
 import CheckoutButton from '@/components/CheckoutButton'
+import ChartAnnual from '@/components/ChartAnnual'
 import ChartPaywallBar, { PaywallViewTracker } from '@/components/ChartPaywallBar'
 import AskPanel from '@/components/AskPanel'
 import { getSupabase } from '@/lib/supabase'
@@ -375,6 +376,7 @@ export default function ChartPage() {
 
         {/* ★ 首屏付费入口（2026-11-17）：四柱之后立刻给出「能买什么 / 多少钱 / 点哪里」，
             页尾原解锁区保留不动；埋点区分「看见」与「点击」。 */}
+        <ChartAnnual chart={chart} locale="zh-Hans" />
         {!chart.analysis.isPaid && (
           <ChartPaywallBar
             locale="zh-Hans"

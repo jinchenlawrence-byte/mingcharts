@@ -14,7 +14,7 @@ import type { SiteLang } from '@/lib/lang'
 export type PaywallModule = 'fatebook' | 'annual_report' | 'ziwei' | 'geo' | 'hemun'
 
 /** 入口位置：首屏条 / 页尾解锁区 / 报告锁定区 */
-export type PaywallSlot = 'chart_top' | 'chart_bottom' | 'report_locked'
+export type PaywallSlot = 'chart_annual' | 'chart_top' | 'chart_bottom' | 'report_locked' | `shengxiao_${2027 | 2028}_${'top' | 'bottom'}`
 
 /** 从 SKU 反推模块：不新增配置层，价格与商品仍以 SKUS 为单一事实源 */
 export function paywallModuleOf(sku: string): PaywallModule {

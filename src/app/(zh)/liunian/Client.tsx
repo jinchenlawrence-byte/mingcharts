@@ -3,6 +3,11 @@
 // ★ 年运报告页（2026-10-17 风格统一）：接入 hw- 设计语言（同 daily/hemun/pricing 三页做法）
 // 纪律：只换外壳；yearOptions 三档年份（今年/明年/后年）、targetYear、force 重新生成、
 //       定价披露（SKUS 单一事实源）、免责说明逐字保留（test-liunian-accept.mjs ④ 守护）。
+import { useEffect } from 'react'
+import { linkedInput } from '@/lib/chartAnnual'
+import { zonedNow } from '@/lib/liunianFree'
+import { track } from '@/lib/track'
+import AnnualSample from '@/components/AnnualSample'
 import { useState } from 'react'
 import Link from 'next/link'
 import Nav from '@/components/Nav'
@@ -16,7 +21,7 @@ import { SKUS, formatPriceUSD } from '@/lib/pricing'
 
 // 目标流年选项：今年/明年/后年（与 route 校验口径一致）
 function yearOptions(): Array<{ year: number; label: string; note: string }> {
-  const y = new Date().getFullYear()
+  const y = zonedNow(null).year
   const gz = (yy: number) => {
     // 干支显示用同一 lunar 链路在前端的简化：直接用 60 甲子序（4 甲子年起）
     const names = ['甲子', '乙丑', '丙寅', '丁卯', '戊辰', '己巳', '庚午', '辛未', '壬申', '癸酉',
@@ -39,7 +44,21 @@ export default function LiunianPage({ children }: { children?: import('react').R
     year: '', month: '', day: '', hour: '', minute: '', gender: 1 as 1 | 0
   })
   const [birth, setBirth] = useState<BirthPlaceValue>({ mode: 'none' })
-  const [targetYear, setTargetYear] = useState<number>(new Date().getFullYear())
+  const [targetYear, setTargetYear] = useState<number>(zonedNow(null).year)
+  const [prefilled, setPrefilled] = useState(false)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const current = zonedNow(null).year
+    const year = Number(params.get('year'))
+    if (params.getAll('year').length === 1 && Number.isInteger(year) && year >= current && year <= current + 2) setTargetYear(year)
+    const input = linkedInput(params, 'zh-Hans', current)
+    if (input) {
+      setFormData(input.formData)
+      setBirth(input.birth)
+      setPrefilled(true)
+    }
+  }, [])
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [data, setData] = useState<LiunianResultData | null>(null)
@@ -57,6 +76,7 @@ export default function LiunianPage({ children }: { children?: import('react').R
 
   // 生成/重新生成共用同一入口：force=true 绕过缓存重新调 AI，结果覆盖写同一报告（HANDOFF §四）
   const runGenerate = async (force: boolean) => {
+    if (!force) track('annual_attempt')
     setLoading(true)
     setError('')
     setSaved(null)
@@ -89,12 +109,15 @@ export default function LiunianPage({ children }: { children?: import('react').R
       const json = await res.json()
       if (json.success) {
         setData(json.data as LiunianResultData)
+        if (!force) track(isReportPaid('annual', json.data) ? 'annual_full_ready' : 'annual_preview_ready')
         setSaved(!!json.reportId)
         setReportId(typeof json.reportId === 'string' ? json.reportId : null)
       } else {
+        if (!force) track('annual_rejected')
         setError(json.error || '年运报告生成失败')
       }
     } catch {
+      if (!force) track('annual_error')
       setError('网络错误')
     } finally {
       setLoading(false)
@@ -125,6 +148,10 @@ export default function LiunianPage({ children }: { children?: import('react').R
         </p>
 
         {/* 表单 */}
+        <AnnualSample locale="zh-Hans" />
+        <div id="annual-details" className="scroll-mt-20">
+          {prefilled && <p role="status" className="hw-note text-center">{formData.hour === '' ? '请补充出生小时。' : '请核对出生资料。'}</p>}
+        </div>
         <form onSubmit={handleSubmit} className="hw-narrow">
           <div className="hw-c-box">
             <h2 className="hw-c-secTitle">填写出生信息</h2>
@@ -173,7 +200,7 @@ export default function LiunianPage({ children }: { children?: import('react').R
               </div>
             </div>
             <div className="mt-2">
-              <BirthPlacePicker value={birth} onChange={setBirth} accent="rose" />
+              <BirthPlacePicker key={birth.mode === 'city' ? birth.cityId : 'manual'} value={birth} onChange={setBirth} accent="rose" />
             </div>
             <div className="mt-3">
               <label className="hw-f">目标流年</label>
@@ -193,13 +220,13 @@ export default function LiunianPage({ children }: { children?: import('react').R
             </div>
             <p className="mt-4 text-center">
               <button type="submit" disabled={loading} className="hw-c-btnBig">
-                {loading ? '流年详批生成中...（通常 30 秒内）' : '生成年运报告'}
+                {loading ? '流年详批生成中...（通常 30 秒内）' : '免费试读我的 ' + targetYear + ' 年运'}
               </button>
             </p>
             {error && <p className="hw-c-err text-center">{error}</p>}
           </div>
           <p className="hw-note text-center">
-            {formatPriceUSD(SKUS.annual_report.priceUSD)}/次 · 会员不含报告 · 解锁后永久回看
+            免费试读，已解锁可直接查看完整版。三年完整版 {formatPriceUSD(SKUS.annual_report.priceUSD)}／次，会员不含报告。
           </p>
 
           {/* 内链：先读方法论再排盘（降低跳出、把搜索流量导向长文） */}

@@ -22,9 +22,9 @@ export function generateStaticParams() {
 // generic template below (no unrelated page is touched).
 const INTENT_META: Record<string, { title: string; description: string }> = {
   'hu/2031': {
-    title: '2031 Tiger Fortune: Love, Career & Money',
+    title: 'Tiger 2031 Horoscope: Career, Love and Money in the Year of the Pig',
     description:
-      'Tiger in 2031: a He Tai Sui harmony year. What it means for career, wealth, love and health, plus what to weigh before big decisions.',
+      'What does the Year of the Pig mean for people born in a Tiger year? Explore the Tiger–Pig pairing and how it relates to teamwork, relationships and money in 2031.',
   },
 }
 

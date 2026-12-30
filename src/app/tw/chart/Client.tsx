@@ -12,6 +12,7 @@ import Link from 'next/link';
 import SaveChart from '@/components/SaveChart';
 import ShareLink from '@/components/ShareLink';
 import CheckoutButton from '@/components/CheckoutButton';
+import ChartAnnual from '@/components/ChartAnnual'
 import ChartPaywallBar, { PaywallViewTracker } from '@/components/ChartPaywallBar';
 import AskPanel from '@/components/AskPanel';
 import { getSupabase } from '@/lib/supabase';
@@ -382,6 +383,7 @@ export default function ChartPage() {
 
         {/* ★ 首屏付費入口（2026-11-17）：四柱之後立刻給出「能買什麼 / 多少錢 / 點哪裡」，
             頁尾原解鎖區保留不動；埋點區分「看見」與「點擊」。 */}
+        <ChartAnnual chart={chart} locale="zh-Hant" />
         {!chart.analysis.isPaid && (<ChartPaywallBar
             locale="zh-Hant"
             chartId={screenChartId ?? undefined}

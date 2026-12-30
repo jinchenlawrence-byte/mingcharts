@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { rememberChart } from '@/lib/chartAnnual'
 import { track } from '@/lib/track'
 import BirthPlacePicker from '@/components/BirthPlacePicker'
 import type { BirthPlaceValue } from '@/components/BirthPlacePicker'
@@ -60,6 +61,7 @@ const TEXT: Record<string, {
  * 样式全部复用站点既有类（hw-c-box / hw-form / hw-row / hw-sel / hw-seg），不新增视觉规则。
  */
 export default function BirthQuickForm({
+  annualYear,
   locale = 'zh-Hans',
   chartPath = '/chart',
   className = '',
@@ -69,6 +71,7 @@ export default function BirthQuickForm({
   idPrefix = 'quick',
 }: {
   locale?: SiteLang
+  annualYear?: number
   chartPath?: string
   /** 仅用于外部按语言/断点收窄样式（英文生肖页移动端），不影响默认外观 */
   className?: string
@@ -140,6 +143,7 @@ export default function BirthQuickForm({
       setError(t.fail)
       return
     }
+    track('quick_attempt')
     setLoading(true)
     setError('')
     try {
@@ -167,13 +171,20 @@ export default function BirthQuickForm({
       if (data.success) {
         // 「不确定」必须留下痕迹：/chart 据此提示「按午时假设、补充后才准确」，
         // 否则用户会以为 12:00 是真实生辰（午时与子时的日柱/时柱可能完全不同）。
-        localStorage.setItem('currentChart', JSON.stringify(hour === '' ? { ...data.data, hourUnknown: true } : data.data))
+        const result = hour === '' ? { ...data.data, hourUnknown: true } : data.data
+        localStorage.setItem('currentChart', JSON.stringify(result))
+        if (annualYear) rememberChart({
+          year: annualYear, locale, birth,
+          formData: { year, month, day, hour, minute: '', gender: gender === 1 ? 1 : 0 },
+        }, result)
         track('paipan_submit')
         router.push(chartPath)
       } else {
+        track('quick_rejected')
         setError(data.error || t.fail)
       }
     } catch {
+      track('quick_error')
       setError(t.net)
     } finally {
       setLoading(false)

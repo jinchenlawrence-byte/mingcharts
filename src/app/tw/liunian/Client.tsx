@@ -3,6 +3,11 @@
 // 繁體年運報告生成器（2026-11-08）：補上「重新生成」在繁體樹內的真實落點。
 // 背景：/tw/liunian 過去只有入口頁，重新生成會被引到首頁排盤；本檔沿用簡體頁同型表單與
 //       LiunianResultView（locale=zh-Hant），文案經 hant.ts 轉換，不新造承諾。
+import { useEffect } from 'react'
+import { linkedInput } from '@/lib/chartAnnual'
+import { zonedNow } from '@/lib/liunianFree'
+import { track } from '@/lib/track'
+import AnnualSample from '@/components/AnnualSample'
 import { useState } from 'react'
 import Link from 'next/link'
 import BirthPlacePicker from '@/components/BirthPlacePicker'
@@ -17,7 +22,7 @@ import { toHant } from '@/lib/hant'
 const H = (s: string) => toHant(s)
 
 function yearOptions(): Array<{ year: number; label: string; note: string }> {
-  const y = new Date().getFullYear()
+  const y = zonedNow(null).year
   const gz = (yy: number) => {
     const names = ['甲子', '乙丑', '丙寅', '丁卯', '戊辰', '己巳', '庚午', '辛未', '壬申', '癸酉',
       '甲戌', '乙亥', '丙子', '丁丑', '戊寅', '己卯', '庚辰', '辛巳', '壬午', '癸未',
@@ -39,7 +44,21 @@ export default function HantLiunianClient() {
     year: '', month: '', day: '', hour: '', minute: '', gender: 1 as 1 | 0
   })
   const [birth, setBirth] = useState<BirthPlaceValue>({ mode: 'none' })
-  const [targetYear, setTargetYear] = useState<number>(new Date().getFullYear())
+  const [targetYear, setTargetYear] = useState<number>(zonedNow(null).year)
+  const [prefilled, setPrefilled] = useState(false)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const current = zonedNow(null).year
+    const year = Number(params.get('year'))
+    if (params.getAll('year').length === 1 && Number.isInteger(year) && year >= current && year <= current + 2) setTargetYear(year)
+    const input = linkedInput(params, 'zh-Hant', current)
+    if (input) {
+      setFormData(input.formData)
+      setBirth(input.birth)
+      setPrefilled(true)
+    }
+  }, [])
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [data, setData] = useState<LiunianResultData | null>(null)
@@ -54,6 +73,7 @@ export default function HantLiunianClient() {
   }
 
   const runGenerate = async (force: boolean) => {
+    if (!force) track('annual_attempt')
     setLoading(true)
     setError('')
     setSaved(null)
@@ -85,12 +105,15 @@ export default function HantLiunianClient() {
       const json = await res.json()
       if (json.success) {
         setData(json.data as LiunianResultData)
+        if (!force) track(isReportPaid('annual', json.data) ? 'annual_full_ready' : 'annual_preview_ready')
         setSaved(!!json.reportId)
         setReportId(typeof json.reportId === 'string' ? json.reportId : null)
       } else {
+        if (!force) track('annual_rejected')
         setError(json.error || H('年運報告生成失敗'))
       }
     } catch {
+      if (!force) track('annual_error')
       setError(H('網路錯誤'))
     } finally {
       setLoading(false)
@@ -99,7 +122,11 @@ export default function HantLiunianClient() {
 
   return (
     <div id="liunian-generator">
-      <form onSubmit={handleSubmit} className="hw-narrow">
+      <AnnualSample locale="zh-Hant" />
+      <div id="annual-details" className="scroll-mt-20">
+          {prefilled && <p role="status" className="hw-note text-center">{formData.hour === '' ? '請補充出生小時。' : '請核對出生資料。'}</p>}
+        </div>
+        <form onSubmit={handleSubmit} className="hw-narrow">
         <div className="hw-c-box">
           <h2 className="hw-c-secTitle">{H('填寫出生資訊')}</h2>
           <div className="grid grid-cols-3 gap-2 mb-2">
@@ -147,7 +174,7 @@ export default function HantLiunianClient() {
             </div>
           </div>
           <div className="mt-2">
-            <BirthPlacePicker value={birth} onChange={setBirth} accent="rose" locale="zh-Hant" />
+            <BirthPlacePicker key={birth.mode === 'city' ? birth.cityId : 'manual'} value={birth} onChange={setBirth} accent="rose" locale="zh-Hant" />
           </div>
           <div className="mt-3">
             <label className="hw-f">{H('目標流年')}</label>
@@ -167,13 +194,13 @@ export default function HantLiunianClient() {
           </div>
           <p className="mt-4 text-center">
             <button type="submit" disabled={loading} className="hw-c-btnBig">
-              {loading ? H('流年詳批生成中...（通常 30 秒內）') : H('生成年運報告')}
+              {loading ? H('流年詳批生成中...（通常 30 秒內）') : '免費試讀我的 ' + targetYear + ' 年運'}
             </button>
           </p>
           {error && <p className="hw-c-err text-center">{error}</p>}
         </div>
         <p className="hw-note text-center">
-          {formatPriceUSD(SKUS.annual_report.priceUSD)}{H('/次 · 會員不含報告 · 解鎖後永久回看')}
+          免費試讀，已解鎖可直接查看完整版。三年完整版 {formatPriceUSD(SKUS.annual_report.priceUSD)}／次，會員不含報告。
         </p>
       </form>
 

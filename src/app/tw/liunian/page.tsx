@@ -17,7 +17,7 @@ import LiunianIntro from '@/components/tools/LiunianIntro'
 export const metadata: Metadata = {
   title: '年運報告 · 流年詳批（繁體）',
   description:
-    '個人年運報告：以完整八字（四柱、大運、流年）推算，覆蓋今年、明年、後年三年，各含流月節奏。逐條註明所引經典，由命理師解讀。',
+    '個人年運報告依八字、大運與流年推算。可分別查看今年、明年與後年的流月節奏，並閱讀 AI 解讀。',
   alternates: {
     canonical: '/tw/liunian',
     languages: triAlternates('/liunian'),
@@ -34,13 +34,13 @@ export default function HantLiunianEntry() {
         <h1 className="hw-c-h1">年運報告 · 流年詳批</h1>
         <p className="hw-c-lede">
           生肖運勢是十二分之一的共性參考。年運報告以完整八字（四柱、大運、流年）推算，
-          覆蓋今年、明年、後年三年，各含流月節奏，逐條註明所引經典。
+          可先免費試讀，再決定是否解鎖完整報告。
         </p>
 
         <ul className="text-sm text-ink-light space-y-2 mt-4">
-          <li>• 三年一次算清：今年／明年／後年，不用每年重買</li>
+          <li>• 一次解鎖，可分別生成今年、明年與後年的報告</li>
           <li>• 每一年含四個維度（事業、財運、感情、健康）與流月節奏</li>
-          <li>• 斷語逐條標註典籍出處，由命理師解讀</li>
+          <li>• 系統依規則排盤，AI 撰寫解讀。若只生成規則版，可重新生成</li>
         </ul>
 
         <div className="flex flex-wrap items-center gap-3 mt-5">

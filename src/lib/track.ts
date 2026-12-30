@@ -5,7 +5,10 @@
 //   · 任何失败都静默——埋点绝不能影响排盘与支付主流程。
 // ★ 本文件禁止在模块顶层访问 window（site-audit 断言：客户端页顶层不得用 window）。
 
+import type { conversionEvents } from './conversionEvents'
+
 export type TrackName =
+  | typeof conversionEvents[number]
   | 'page_view'
   | 'paipan_cta_click'
   | 'paipan_submit'
@@ -292,8 +295,7 @@ export function track(name: TrackName, props?: TrackProps): void {
 
     if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
       // Blob 显式声明 JSON：服务端 req.json() 才能按 JSON 解析
-      navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }))
-      return
+      if (navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }))) return
     }
     void fetch('/api/track', {
       method: 'POST',
