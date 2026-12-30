@@ -59,6 +59,7 @@ export async function POST(request: NextRequest) {
 
     // 目标流年：只能是今年/明年/后年（= 规则引擎 liuNian 三年窗口）
     // ★ 2026-11-09：年份按用户时区（默认 Asia/Shanghai）取，不用 UTC —— 东八区跨年当晚不能错一年。
+    // ★ 2026-12-30：同一个 nowYear 也作为规则引擎的年份锚点，避免服务器 UTC 与北京时间跨年错位。
     const nowYear = zonedNow(null).year
     const targetYear = toInt(body.targetYear, -1)
 
@@ -142,7 +143,8 @@ export async function POST(request: NextRequest) {
     const analyzable: AnalyzableChart = Object.assign(chart, {
       analysis: { wangShuai, geJu, isPaid: false }
     })
-    const luck = buildLuckCycles(analyzable)
+    // buildLuckCycles 只读 now.getFullYear()；锚定到已算出的北京时间年份，不能用服务器本地 new Date()。
+    const luck = buildLuckCycles(analyzable, new Date(nowYear, 0, 1, 12))
     const target = luck.liuNian.find(y => y.year === targetYear)
     if (!target) {
       // 校验兜底：targetYear 校验在前，正常到不了这里
@@ -150,7 +152,7 @@ export async function POST(request: NextRequest) {
     }
     // ★ 免费分层文案（2026-11-09）：写清付费后可见的年份与流月；时区按 Asia/Shanghai 判断「今年」。
     const annualPreview = annualLockedPreviewOf({
-      nowYear: zonedNow(null).year,
+      nowYear,
       targetYear,
       targetGanZhi: target.ganZhi,
       future: luck.liuNian.map(y => ({ year: y.year, ganZhi: y.ganZhi })),
