@@ -56,7 +56,7 @@ export function UnlockCta({ skus, preview, locale = 'zh-Hans', returnTo = '/repo
               if ((e.target as HTMLElement).closest('button')) paywallClick(module, locale, skuId, 'report_locked')
             }}
           >
-            <CheckoutButton sku={sku.id} available requireChart={false} returnTo={returnTo}>
+            <CheckoutButton sku={sku.id} locale={locale} available requireChart={false} returnTo={returnTo}>
               {localize('解锁', locale)} {localize(sku.name, locale)} {formatPriceUSD(sku.priceUSD)}
             </CheckoutButton>
           </div>

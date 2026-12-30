@@ -18,6 +18,7 @@ import AskPanel from '@/components/AskPanel'
 import { liunianAskChart } from '@/lib/askChart'
 import { getAuthToken } from '@/lib/authToken'
 import { pricingFocusHref } from '@/lib/pricingFocus'
+import { paywallClick, usePaywallView } from '@/components/paywallTrack'
 
 const TITLES: Record<string, string> = {
   annualOverview: 'Annual overview',
@@ -35,6 +36,20 @@ function yearOptions() {
     { year: y + 1, label: `${y + 1} · Next year` },
     { year: y + 2, label: `${y + 2} · The year after` },
   ]
+}
+
+function AnnualUnlockLink() {
+  const ref = usePaywallView<HTMLAnchorElement>('annual_report', 'en', 'annual_report', 'report_locked')
+  return (
+    <Link
+      ref={ref}
+      href={pricingFocusHref('en', 'annual_report')}
+      onClick={() => paywallClick('annual_report', 'en', 'annual_report', 'report_locked')}
+      className="hw-c-btnBig inline-block mt-4"
+    >
+      Unlock the full English annual report
+    </Link>
+  )
 }
 
 function AiSections({ data }: { data: LiunianResultData }) {
@@ -55,9 +70,7 @@ function AiSections({ data }: { data: LiunianResultData }) {
     return (
       <div className="hw-c-box text-center">
         <p className="hw-c-body">{data.locked.preview}</p>
-        <Link href={pricingFocusHref('en', 'annual_report')} className="hw-c-btnBig inline-block mt-4">
-          Unlock the full English annual report
-        </Link>
+        <AnnualUnlockLink />
       </div>
     )
   }
