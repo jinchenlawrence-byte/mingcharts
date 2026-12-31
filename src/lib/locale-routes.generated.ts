@@ -43,6 +43,7 @@ export const TW_ROUTE_PATTERNS: readonly string[] = [
   '^/shengxiao/[^/]+/age$',
   '^/shensha$',
   '^/shensha/check$',
+  '^/taohua/2027$',
   '^/terms$',
   '^/ziwei$',
 ]

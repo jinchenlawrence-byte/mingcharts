@@ -6,9 +6,11 @@
 // ★ 本文件禁止在模块顶层访问 window（site-audit 断言：客户端页顶层不得用 window）。
 
 import type { conversionEvents } from './conversionEvents'
+import type { TaohuaEvent } from './taohuaTrack'
 
 export type TrackName =
   | typeof conversionEvents[number]
+  | TaohuaEvent
   | 'page_view'
   | 'paipan_cta_click'
   | 'paipan_submit'

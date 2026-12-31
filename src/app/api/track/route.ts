@@ -7,10 +7,12 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabase } from '@/lib/supabase'
 
 import { conversionEvents } from '@/lib/conversionEvents'
+import { TAOHUA_EVENTS, isTaohuaEvent, sanitizeTaohuaProps } from '@/lib/taohuaTrack'
 
 const noProps = new Set<string>(conversionEvents)
 const ALLOWED = new Set([
   ...conversionEvents,
+  ...TAOHUA_EVENTS,
   'page_view',
   'paipan_cta_click',
   'paipan_submit',
@@ -46,13 +48,18 @@ export async function POST(req: NextRequest) {
 
   // props 只留短标量（最多 8 个键），字符串截断到 120 字符
   const props: Record<string, string | number | boolean> = {}
-  const rawProps = noProps.has(name) ? undefined : body?.props
-  if (rawProps && typeof rawProps === 'object' && !Array.isArray(rawProps)) {
-    for (const [key, value] of Object.entries(rawProps).slice(0, 8)) {
-      const k = key.slice(0, 32)
-      if (typeof value === 'string') props[k] = value.slice(0, 120)
-      else if (typeof value === 'number' && Number.isFinite(value)) props[k] = value
-      else if (typeof value === 'boolean') props[k] = value
+  if (isTaohuaEvent(name)) {
+    // 桃花工具：只接受白名单键值（src / dest / reason），其余一律丢弃
+    Object.assign(props, sanitizeTaohuaProps(name, body?.props))
+  } else {
+    const rawProps = noProps.has(name) ? undefined : body?.props
+    if (rawProps && typeof rawProps === 'object' && !Array.isArray(rawProps)) {
+      for (const [key, value] of Object.entries(rawProps).slice(0, 8)) {
+        const k = key.slice(0, 32)
+        if (typeof value === 'string') props[k] = value.slice(0, 120)
+        else if (typeof value === 'number' && Number.isFinite(value)) props[k] = value
+        else if (typeof value === 'boolean') props[k] = value
+      }
     }
   }
 

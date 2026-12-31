@@ -1,6 +1,7 @@
 // 排盘核心引擎 - 基于 lunar-javascript
 import { Lunar, Solar } from 'lunar-javascript'
 import { trueSolarOffsetMinutes, DEFAULT_ZONE } from './solarTime'
+import { SAN_HE_GROUP, TAO_HUA, HONG_LUAN, TIAN_XI, type SanHeGroup } from './taohuaTables'
 
 export interface PaipanInput {
   year: number
@@ -196,18 +197,8 @@ const CI_GUAN: Record<string, string> = {
   '己': '庚午', '庚': '壬申', '辛': '癸酉', '壬': '癸亥', '癸': '壬戌'
 }
 
-type SanHeGroup = '申子辰' | '寅午戌' | '巳酉丑' | '亥卯未'
+// 三合局、桃花、紅鸞、天喜查表已收口到 ./taohuaTables（與 2027 桃花查詢共用單一事實源）。
 
-/** 三合局归属：每支所属三合局 */
-const SAN_HE_GROUP: Record<string, SanHeGroup> = {
-  '申': '申子辰', '子': '申子辰', '辰': '申子辰',
-  '寅': '寅午戌', '午': '寅午戌', '戌': '寅午戌',
-  '巳': '巳酉丑', '酉': '巳酉丑', '丑': '巳酉丑',
-  '亥': '亥卯未', '卯': '亥卯未', '未': '亥卯未'
-}
-
-/** 桃花（咸池）：「申子辰在酉，寅午戌在卯，巳酉丑在午，亥卯未在子」（年支/日支起） */
-const TAO_HUA: Record<SanHeGroup, string> = { '申子辰': '酉', '寅午戌': '卯', '巳酉丑': '午', '亥卯未': '子' }
 /** 驿马：「申子辰马在寅，寅午戌马在申，巳酉丑马在亥，亥卯未马在巳」（年支/日支起） */
 const YI_MA: Record<SanHeGroup, string> = { '申子辰': '寅', '寅午戌': '申', '巳酉丑': '亥', '亥卯未': '巳' }
 /** 华盖（三合局库位，年支/日支起） */
@@ -238,16 +229,6 @@ const GUA_SU: Record<string, string> = {
   '寅': '丑', '卯': '丑', '辰': '丑',
   '巳': '辰', '午': '辰', '未': '辰',
   '申': '未', '酉': '未', '戌': '未'
-}
-/** 红鸾（年支起，卯上起子逆行）：子卯、丑寅、寅丑、卯子、辰亥、巳戌、午酉、未申、申未、酉午、戌巳、亥辰 */
-const HONG_LUAN: Record<string, string> = {
-  '子': '卯', '丑': '寅', '寅': '丑', '卯': '子', '辰': '亥', '巳': '戌',
-  '午': '酉', '未': '申', '申': '未', '酉': '午', '戌': '巳', '亥': '辰'
-}
-/** 天喜（红鸾之对冲，年支起） */
-const TIAN_XI: Record<string, string> = {
-  '子': '酉', '丑': '申', '寅': '未', '卯': '午', '辰': '巳', '巳': '辰',
-  '午': '卯', '未': '寅', '申': '丑', '酉': '子', '戌': '亥', '亥': '戌'
 }
 /** 血刃（《果老星宗》驾后神煞，「戌上起子逆行」；年支起）：子见戌、丑见酉、寅见申、卯见未、辰见午、巳见巳、午见辰、未见卯、申见寅、酉见丑、戌见子、亥见亥 */
 const XUE_REN: Record<string, string> = {
