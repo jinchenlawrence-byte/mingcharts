@@ -10,14 +10,13 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Nav from '@/components/Nav'
 import LangPromptBar from '@/components/LangPromptBar'
-import BirthPlacePicker from '@/components/BirthPlacePicker'
+import { BirthDateFields, BirthTimeFields, validBirthDate } from '@/components/BirthDateFields'
+import { recastPlace, rememberRecast } from '@/lib/freeChartRecast'
+import FreeChartPlace from '@/components/FreeChartPlace'
 import type { BirthPlaceValue } from '@/components/BirthPlacePicker'
 import { ExampleChart, TrustBar, FatebookSample, MoreQueries, FeatureBento } from '@/components/home/HomeSections'
 import Shengxiao2027Links from '@/components/shengxiao/Shengxiao2027Links'
 import { track } from '@/lib/track'
-
-const YEARS = Array.from({ length: 2026 - 1930 + 1 }, (_, i) => 1930 + i)
-const OPTS = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
 
 const FAQ = [
   {
@@ -60,12 +59,13 @@ export default function Home() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [placeMissing, setPlaceMissing] = useState(false)
   const [birth, setBirth] = useState<BirthPlaceValue>({ mode: 'none' })
   const [formData, setFormData] = useState({
     year: '2000',
     month: '1',
     day: '1',
-    hour: '0',
+    hour: '',
     minute: '0',
     gender: 1 as 1 | 0,
   })
@@ -75,7 +75,10 @@ export default function Home() {
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search)
     const y = parseInt(sp.get('y') ?? ''), m = parseInt(sp.get('m') ?? ''), d = parseInt(sp.get('d') ?? ''), g = parseInt(sp.get('g') ?? '')
-    if (y >= 1920 && y <= 2026 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+    if (validBirthDate(y, m, d)) {
+      const restored = recastPlace('zh-Hans', y, m, d, g)
+      setBirth(restored ?? { mode: 'none' })
+      setPlaceMissing(restored === null)
       setFormData((p) => ({
         ...p,
         year: String(y),
@@ -123,8 +126,8 @@ export default function Home() {
           year: parseInt(formData.year),
           month: parseInt(formData.month),
           day: parseInt(formData.day),
-          hour: parseInt(formData.hour),
-          minute: parseInt(formData.minute),
+          hour: formData.hour === '' ? 12 : Number(formData.hour),
+          minute: formData.hour === '' ? 0 : Number(formData.minute),
           // 出生地：城市 → birthCityId；其它 → birthZone（进阶经度 birthLng）；none → 不带
           ...(birth.mode === 'city'
             ? { birthCityId: birth.cityId }
@@ -140,7 +143,9 @@ export default function Home() {
         // 流量漏斗：记录「提交并成功排盘」（失败不记，避免把报错算成转化）
         track('paipan_submit')
         // 存储到localStorage，跳转到结果页
-        localStorage.setItem('currentChart', JSON.stringify(data.data))
+        const result = formData.hour === '' ? { ...data.data, hourUnknown: true } : data.data
+        localStorage.setItem('currentChart', JSON.stringify(result))
+        rememberRecast(result, 'zh-Hans', birth)
         router.push('/chart')
       } else {
         setError(data.error || '排盘失败')
@@ -169,43 +174,8 @@ export default function Home() {
               免费生成四柱命盘，十神、藏干、起运一次看全。想再深一步，万字命书引经据典，也说人话。
             </p>
             <form id="free-chart" className="hw-form scroll-mt-24" onSubmit={handleSubmit} autoComplete="off">
-              <div className="hw-row">
-                <div>
-                  <label className="hw-f" htmlFor="y">年</label>
-                  <select id="y" className="hw-sel" value={formData.year}
-                    onChange={(e) => setFormData({ ...formData, year: e.target.value })}>
-                    {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="hw-f" htmlFor="m">月</label>
-                  <select id="m" className="hw-sel" value={formData.month}
-                    onChange={(e) => setFormData({ ...formData, month: e.target.value })}>
-                    {OPTS(1, 12).map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="hw-f" htmlFor="d">日</label>
-                  <select id="d" className="hw-sel" value={formData.day}
-                    onChange={(e) => setFormData({ ...formData, day: e.target.value })}>
-                    {OPTS(1, 31).map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="hw-f" htmlFor="h">时</label>
-                  <select id="h" className="hw-sel" value={formData.hour}
-                    onChange={(e) => setFormData({ ...formData, hour: e.target.value })}>
-                    {OPTS(0, 23).map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-                <div>
-                  <label className="hw-f" htmlFor="mi">分</label>
-                  <select id="mi" className="hw-sel" value={formData.minute}
-                    onChange={(e) => setFormData({ ...formData, minute: e.target.value })}>
-                    {OPTS(0, 59).map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
-              </div>
+              <BirthDateFields ids={['y', 'm', 'd']} locale="zh-Hans" value={formData} onChange={v => setFormData({ ...formData, ...v })} />
+              <BirthTimeFields locale="zh-Hans" value={formData} onChange={v => setFormData({ ...formData, ...v })} />
               <div className="hw-seg" role="radiogroup" aria-label="性别">
                 <label className="hw-segLabel">
                   <input type="radio" name="g" checked={formData.gender === 1}
@@ -218,12 +188,13 @@ export default function Home() {
                   <span>女</span>
                 </label>
               </div>
-              <BirthPlacePicker value={birth} onChange={setBirth} />
+              {placeMissing && <p role="status" className="mt-2 text-sm text-ink-light">出生地未能恢复。请重新选择出生地，以便按当地时间校正。</p>}
+              <FreeChartPlace locale="zh-Hans" value={birth} onChange={v => { setBirth(v); setPlaceMissing(false) }} />
               <button type="submit" disabled={loading}
                 className="mt-4 w-full rounded-full bg-hw-water py-4 text-lg font-bold text-white transition hover:brightness-110 disabled:opacity-60">
                 {loading ? '排盘中...' : '开始排盘'}
               </button>
-              {error && <p className="mt-2 text-center text-sm text-danger-ink">{error}</p>}
+              {error && <p role="alert" className="mt-2 text-center text-sm text-danger-ink">{error}</p>}
               {/* ★ 第 36 轮：日运与免费查神煞入口 —— 给「还没排盘、只想先看一眼」的人一个落点。
                   日运不需要命盘，新用户注册后 3 天内有每日推送提醒。 */}
               <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
@@ -236,7 +207,7 @@ export default function Home() {
                 </a>
               </div>
               <p className="hw-alert hw-alert--note">
-                排盘结果仅供参考娱乐。找不到出生城市？可在上方选择「其它」手动指定时区。
+                排盘结果仅供参考娱乐。找不到城市？展开「选择出生地」，在「其它」栏手动填写时区。
               </p>
             </form>
           </div>

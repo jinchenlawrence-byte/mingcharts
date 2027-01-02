@@ -1,3 +1,4 @@
+import Year2027Links from '@/components/Year2027Links'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -162,6 +163,9 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
           </div>
           <h1 className="text-2xl md:text-3xl font-bold text-ink mb-4 leading-tight">{toHant(article.title)}</h1>
           <p className="text-ink-light text-sm border-b border-amber-100 pb-4 mb-6">{toHant(article.description)}</p>
+          {(article.slug === '2027-dingwei-nian-yunshi' || article.slug === '2027-fantaishui' || article.slug === '2027-fan-taisui-shengxiao') && (
+            <Year2027Links hant from="article" />
+          )}
 
           {/* 首屏排盤入口（2026-11-30 試點） */}
           {pilot && (

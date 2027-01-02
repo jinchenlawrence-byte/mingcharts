@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import BirthPlacePicker from '@/components/BirthPlacePicker'
+import { BirthDateFields, BirthTimeFields, validBirthDate } from '@/components/BirthDateFields'
+import { recastPlace, rememberRecast } from '@/lib/freeChartRecast'
+import FreeChartPlace from '@/components/FreeChartPlace'
 import type { BirthPlaceValue } from '@/components/BirthPlacePicker'
 import { SHENGXIAO } from '@/lib/shengxiaoData'
 import Shengxiao2027Links from '@/components/shengxiao/Shengxiao2027Links'
@@ -21,9 +23,6 @@ const FEATURED_ARTICLES = [
   'shenwang-shenruo-zenme-panduan',
   'liunian-zenme-kan',
 ] as const
-
-const YEARS = Array.from({ length: 2026 - 1930 + 1 }, (_, i) => 1930 + i)
-const OPTS = (a: number, b: number) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
 
 const FAQS = [
   {
@@ -48,12 +47,13 @@ export default function HantHome() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [placeMissing, setPlaceMissing] = useState(false)
   const [birth, setBirth] = useState<BirthPlaceValue>({ mode: 'none' })
   const [formData, setFormData] = useState({
     year: '2000',
     month: '1',
     day: '1',
-    hour: '0',
+    hour: '',
     minute: '0',
     gender: 1 as 1 | 0,
   })
@@ -62,7 +62,10 @@ export default function HantHome() {
   useEffect(() => {
     const sp = new URLSearchParams(window.location.search)
     const y = parseInt(sp.get('y') ?? ''), m = parseInt(sp.get('m') ?? ''), d = parseInt(sp.get('d') ?? ''), g = parseInt(sp.get('g') ?? '')
-    if (y >= 1920 && y <= 2026 && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+    if (validBirthDate(y, m, d)) {
+      const restored = recastPlace('zh-Hant', y, m, d, g)
+      setBirth(restored ?? { mode: 'none' })
+      setPlaceMissing(restored === null)
       setFormData((p) => ({
         ...p,
         year: String(y),
@@ -87,8 +90,8 @@ export default function HantHome() {
           year: parseInt(formData.year),
           month: parseInt(formData.month),
           day: parseInt(formData.day),
-          hour: parseInt(formData.hour),
-          minute: parseInt(formData.minute),
+          hour: formData.hour === '' ? 12 : Number(formData.hour),
+          minute: formData.hour === '' ? 0 : Number(formData.minute),
           locale: 'zh-Hant',
           ...(birth.mode === 'city'
             ? { birthCityId: birth.cityId }
@@ -99,7 +102,9 @@ export default function HantHome() {
       })
       const data = await res.json()
       if (data.success) {
-        localStorage.setItem('currentChart', JSON.stringify(data.data))
+        const result = formData.hour === '' ? { ...data.data, hourUnknown: true } : data.data
+        localStorage.setItem('currentChart', JSON.stringify(result))
+        rememberRecast(result, 'zh-Hant', birth)
         router.push('/tw/chart')
       } else {
         setError(data.error || H('排盤失敗'))
@@ -122,43 +127,8 @@ export default function HantHome() {
           </p>
 
           <form id="free-chart" className="hw-form scroll-mt-24" onSubmit={handleSubmit} autoComplete="off">
-            <div className="hw-row">
-              <div>
-                <label className="hw-f" htmlFor="y">{H('年')}</label>
-                <select id="y" className="hw-sel" value={formData.year}
-                  onChange={(e) => setFormData({ ...formData, year: e.target.value })}>
-                  {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="hw-f" htmlFor="m">{H('月')}</label>
-                <select id="m" className="hw-sel" value={formData.month}
-                  onChange={(e) => setFormData({ ...formData, month: e.target.value })}>
-                  {OPTS(1, 12).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="hw-f" htmlFor="d">{H('日')}</label>
-                <select id="d" className="hw-sel" value={formData.day}
-                  onChange={(e) => setFormData({ ...formData, day: e.target.value })}>
-                  {OPTS(1, 31).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="hw-f" htmlFor="h">{H('時')}</label>
-                <select id="h" className="hw-sel" value={formData.hour}
-                  onChange={(e) => setFormData({ ...formData, hour: e.target.value })}>
-                  {OPTS(0, 23).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
-              <div>
-                <label className="hw-f" htmlFor="mi">{H('分')}</label>
-                <select id="mi" className="hw-sel" value={formData.minute}
-                  onChange={(e) => setFormData({ ...formData, minute: e.target.value })}>
-                  {OPTS(0, 59).map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
-            </div>
+            <BirthDateFields ids={['y', 'm', 'd']} locale="zh-Hant" value={formData} onChange={v => setFormData({ ...formData, ...v })} />
+            <BirthTimeFields locale="zh-Hant" value={formData} onChange={v => setFormData({ ...formData, ...v })} />
             <div className="hw-seg" role="radiogroup" aria-label={H('性別')}>
               <label className="hw-segLabel">
                 <input type="radio" name="g" checked={formData.gender === 1}
@@ -171,12 +141,13 @@ export default function HantHome() {
                 <span>{H('女')}</span>
               </label>
             </div>
-            <BirthPlacePicker value={birth} onChange={setBirth} locale="zh-Hant" />
+            {placeMissing && <p role="status" className="mt-2 text-sm text-ink-light">出生地未能恢復。請重新選擇出生地，以便按當地時間校正。</p>}
+            <FreeChartPlace locale="zh-Hant" value={birth} onChange={v => { setBirth(v); setPlaceMissing(false) }} />
             <button type="submit" disabled={loading}
               className="mt-4 w-full rounded-full bg-hw-water py-4 text-lg font-bold text-white transition hover:brightness-110 disabled:opacity-60">
               {loading ? H('排盤中...') : H('開始排盤')}
             </button>
-            {error && <p className="mt-2 text-center text-sm text-danger-ink">{error}</p>}
+            {error && <p role="alert" className="mt-2 text-center text-sm text-danger-ink">{error}</p>}
             <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
               <Link href="/tw/daily" className="text-hw-water-ink underline underline-offset-2 hover:opacity-80">
                 {H('今日日運（免費看）')}
@@ -187,7 +158,7 @@ export default function HantHome() {
               </Link>
             </div>
             <p className="hw-alert hw-alert--note">
-              {H('排盤結果僅供參考娛樂。找不到出生城市？可在上方選擇「其它」手動指定時區。')}
+              {H('排盤結果僅供參考娛樂。找不到城市？展開「選擇出生地」，在「其它」欄手動填寫時區。')}
             </p>
           </form>
 

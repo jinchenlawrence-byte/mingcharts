@@ -16,11 +16,12 @@ export function generateStaticParams() {
   )
 }
 
-// 2026-11-17 GSC: this page had 123 impressions, 0 clicks at average position 5.48
-// for the query "tiger 2031". Only this page's title/description are overridden so the
-// query and the year sit at the front of the snippet; the other 95 pages keep the
-// generic template below (no unrelated page is touched).
+// Only listed sign/year pairs override the generic search snippet.
 const INTENT_META: Record<string, { title: string; description: string }> = {
+  'ji/2028': {
+    title: 'Rooster Horoscope 2028: Career, Love and Money',
+    description: 'Born in a Year of the Rooster? See how the 2028 Year of the Monkey relates to your sign, with practical ideas for work, relationships and everyday spending.',
+  },
   'hu/2031': {
     title: 'Tiger 2031 Horoscope: Career, Love and Money in the Year of the Pig',
     description:

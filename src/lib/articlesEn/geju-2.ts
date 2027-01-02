@@ -4,7 +4,7 @@ import type { ArticleEn } from './types'
 export const gejuPart2: ArticleEn[] = [
   {
     slug: 'cai-ge',
-    title: 'The Wealth Pattern: How Direct and Indirect Wealth Charts Hold and Break',
+    title: 'The Wealth Pattern in Bazi: Three Conditions and Five Business Roles',
     category: 'geju',
     keywords: [
       'Direct Wealth pattern',
@@ -13,28 +13,82 @@ export const gejuPart2: ArticleEn[] = [
       'Eating God generating Wealth',
       'Rob Wealth seizing Wealth',
     ],
-    description:
-      'The Wealth pattern governs money and favors output stars to generate it, with an Officer to protect it. Here is how Wealth charts hold or break, and which luck brings gain.',
+    description: 'Learn how Direct and Indirect Wealth differ, what sustains a Wealth pattern, and how traditional Bazi readings describe five ways of running a business.',
     sections: [
       {
-        heading: '1. When the Wealth Pattern Holds',
+        heading: '1. What does Wealth mean in a Bazi chart?',
         body: [
-          'When the Wealth star of the month branch is revealed in the stems, the Wealth pattern is taken. Wealth is the source that sustains life, and the pattern holds on three conditions: a strong Day Master able to carry Wealth, an Eating God or Hurting Officer as the source of Wealth (output generating Wealth), and an Officer or Killing star to protect the Wealth (restraining Rob Wealth).',
-          'Di Tian Sui says: "How do we know a person is rich? The Wealth qi flows through the gate." Wealth that has a source, a storehouse and protection, and a strong Day Master to carry it, is true wealth.',
+          'In Bazi, the Day Master is the heavenly stem of your birth day. The element it controls represents Wealth. For a Wood Day Master, for example, Earth is Wealth. Think of the resources you can put to work, from a workshop and its tools to the hours available for a client project.',
+          'The polarity of the two elements gives the Wealth star its name. Opposite polarities give Direct Wealth, while matching polarities give Indirect Wealth.',
+          'A Wealth star can appear anywhere in the four pillars. A Wealth pattern is a narrower reading. In the traditional method used here, the month branch sets the starting point, and the reader checks how Wealth appears in the stems and interacts with the rest of the chart.',
+          'The classic Di Tian Sui asks how a reader can recognize prosperity and points to the way Wealth flows through the chart. A practical way to understand that image is to ask where the resources come from and who has the power to use them.',
         ],
       },
       {
-        heading: '2. When the Wealth Pattern Breaks',
+        heading: '2. Direct Wealth and Indirect Wealth',
         body: [
-          'The great taboo of the Wealth pattern is Rob Wealth seizing Wealth: when Rob Wealth stands in a crowd with no Officer or Killing to restrain it, the chart points to loss of money, contention and being cheated in partnerships. The next danger is much Wealth with a weak Day Master: the Wealth is plentiful but the Day Master cannot carry it, and Wealth becomes a burden instead.',
-          'An overly strong Resource star also drains the qi of Wealth (Wealth controlling Resource too hard leaves both sides damaged). A Wealth pattern that is clean and unmixed, and not struck by clash, is rich and steady.',
+          'Direct Wealth is associated with regular commitments and predictable returns. A salary, a standing order from a customer or a long-term service agreement illustrates the idea.',
+          'Indirect Wealth is associated with changing opportunities. A designer bidding for a new commission or a merchant spotting demand for a seasonal product works with a less predictable timetable.',
+          'Each approach has a trade-off. Keeping every hour booked for regular clients leaves little room for a promising new project. Chasing every new lead can leave existing work unfinished.',
+          'Many charts contain both stars. Picture a photographer who takes school portraits each term and accepts occasional magazine assignments. Which part of the work supports the other?',
         ],
       },
       {
-        heading: '3. Luck Pillars That Bring Gain or Loss',
+        heading: '3. Three conditions for a Wealth pattern',
         body: [
-          'When the Day Master is strong and Wealth weak, luck in Eating God, Hurting Officer or Wealth brings prosperity; when the Day Master is weak and Wealth strong, only Resource and Companion luck that supports the body can secure the money. Rob Wealth luck calls for guarding against loss of wealth, legal trouble and marital change.',
-          'A Wealth storehouse struck by clash (such as Chen clashing with Xu, or Chou with Wei) sometimes means the storehouse is broken open and money arrives. One must judge whether the clash is welcome, and never call every clash unlucky.',
+          'Traditional Ziping readers start with three questions. What generates and protects Wealth? Can the Day Master manage it? How does the chart handle pressure?',
+          'First, look for a source and a safeguard. The Output stars, Eating God and Hurting Officer, represent skills turned into products or services. Direct Officer represents the rules and agreements that protect the return on that work.',
+          'Wealth can also strengthen Seven Killings, a traditional name for pressure and competition. A large order might bring enough work to fill a workshop for months while imposing a deadline the team cannot meet.',
+          'Second, compare the strength of the Day Master with the demands of Wealth. A full order book means little if the owner lacks the people or equipment to deliver.',
+          'Resource stars can stand for training and guidance. Companion stars can represent colleagues who share the work. The same partners may also expect a share of the proceeds.',
+          'Third, consider how the chart handles Seven Killings. A demanding situation can bring out decisive leadership when there is a way to manage the pressure.',
+          'Three traditional readings illustrate this. Eating God restrains Seven Killings through skilled work. Resource channels it into learning and support. A combination with the Yang Blade suggests meeting a challenge with courage and a capable team.',
+        ],
+      },
+      {
+        heading: '4. Five ways of running a business',
+        body: [
+          'The following examples show how readers combine these ideas. They describe different responsibilities an owner might take on.',
+          'The resource manager. In an established Wealth pattern, the month supports Wealth and the stems make it visible. Think of a shopkeeper who understands stock, suppliers and customer demand.',
+          'The team leader. With Seven Killings under control, the emphasis falls on making decisions under pressure. A production manager coordinating several crews is one example.',
+          'The specialist. When Output generates Wealth, a skill becomes the product. A teacher develops a course, or a designer turns a recurring client request into a standard service.',
+          'The administrator. Officer supporting Resource links responsibility with expertise. Wealth supporting Officer links resources with authority. Both can describe an owner who builds a business around clear procedures.',
+          'The partner. Companion and Rob Wealth stars can describe someone who brings people together. A working agreement makes it clear who makes decisions and how the partners share the results.',
+          'These roles often overlap. A studio founder might begin as the specialist and become a team leader as the studio grows.',
+        ],
+      },
+      {
+        heading: '5. Where the five patterns can run into trouble',
+        body: [
+          'For each pattern, ask what could interrupt the flow from doing the work to keeping the benefit.',
+          'Strong Wealth with a weak Day Master suggests more responsibility than one person can carry. A common example is taking on several deadlines at once.',
+          'Rob Wealth without a counterbalance can describe a partnership in which everyone contributes but nobody has agreed how to divide the proceeds.',
+          'Strong Seven Killings with little support puts pressure on the person in charge. Decisions pile up because every problem needs the same person to solve it.',
+          'Indirect Resource overwhelming Eating God is traditionally called the Owl taking food. Imagine a maker who keeps studying new techniques and never finishes a piece.',
+          'A clash or combination involving Wealth may change who controls a resource. Even a clash involving a Wealth storehouse can have different meanings depending on what the rest of the chart needs.',
+          'Auxiliary stars such as the General Star and Yang Blade add context. The relationships among the main elements still guide the reading.',
+        ],
+      },
+      {
+        heading: '6. How Luck Pillars affect timing',
+        body: [
+          'The birth chart describes the starting relationships. Luck Pillars are the ten-year periods that traditional readers use to explore when particular themes may become more prominent.',
+          'Begin with the original chart. Trace the source of Wealth, the capacity of the Day Master and the support available when pressure rises.',
+          'For a strong Day Master with little Wealth, an Output period may draw attention to making and selling a product. With abundant Wealth and a weaker Day Master, a Resource or Companion period may emphasize training or help from others.',
+          'The annual pillar adds a shorter time frame. A single year with a Wealth star tells you little about how a project will unfold over a decade.',
+          'Consider a clash involving a storehouse. One reader might see access to resources that were tied up. Another might see a disruption to something the chart relies on. The difference lies in the original balance.',
+          'Traditional readings also consider the season of birth and any exceptional pattern. These interpretations offer a way to reflect on circumstances and cannot predict business results.',
+        ],
+      },
+      {
+        heading: '7. Three questions to ask about your own chart',
+        body: [
+          'Choose one project you know well and use it to make the chart easier to read.',
+          'What do you produce that other people value? Look for the link from Output to Wealth.',
+          'Who helps you deliver the work? Look at the Day Master, Resource and Companion stars together.',
+          'How do you handle pressure? Consider where Eating God or Resource might help you respond to Seven Killings.',
+          'Compare your answers with your experience. A decision to start a business also depends on practical factors such as available cash, relevant experience and family support.',
+          'To follow the examples, enter your birth details in the free chart and locate Wealth, Direct Officer and Seven Killings. Start with the month pillar, then compare the other three.',
         ],
       },
     ],

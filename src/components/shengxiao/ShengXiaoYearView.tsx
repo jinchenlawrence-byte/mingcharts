@@ -1,3 +1,4 @@
+import Year2027Links from '@/components/Year2027Links'
 import Link from 'next/link'
 import PaipanCta from '@/components/PaipanCta'
 import BirthQuickForm from '@/components/BirthQuickForm'
@@ -33,10 +34,12 @@ const TONE_BADGE_EN: Record<string, string> = {
   steady: 'bg-paper-dark/40 text-ink-light',
 }
 
-// 2026-11-17 GSC（有展示、沒點擊的三頁）：只覆蓋 H1 與標題下方首段，
-// 讓頁面開頭直接接住查詢（tiger 2031 / 2028屬鼠運勢 / 2028屬龍運勢）。
-// 其餘 93 頁仍走 zhCopy/enCopy 的通用文案，版式與樣式不動。
+// Override only the named language, sign and year.
 const PAGE_INTENT_COPY: Record<string, { h1: string; intro: string }> = {
+  'en:ji:2028': {
+    h1: 'Rooster Horoscope 2028: Career, Love and Money',
+    intro: '2028 is the Year of the Monkey. In the Chinese zodiac, the Monkey and Rooster have no direct clash, so the traditional outlook for Roosters is steady. That leaves room to finish a project at work, make time for a relationship or revisit a shared budget.',
+  },
   'en:hu:2031': {
     h1: '2031 Tiger fortune: love, career, money and health',
     intro:
@@ -184,6 +187,9 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
             <span className={`text-sm px-3 py-1 rounded-full font-semibold ${copy.badgeClass}`}>{copy.badge}</span>
           </div>
           <p className="text-ink-light leading-relaxed hw-y-lead">{copy.relationText}</p>
+          {year === 2027 && locale !== 'en' && (
+            <Year2027Links hant={locale === 'zh-Hant'} from="animal" />
+          )}
           {copy.fanWarning && (
             <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded text-sm text-red-700 hw-y-warn">{copy.fanWarning}</div>
           )}
@@ -456,6 +462,7 @@ function zhCopy(locale: 'zh-Hans' | 'zh-Hant', sx: ShengXiao, year: number): Yea
 
 function enCopy(sx: ShengXiao, year: number): YearCopy {
   const en = getLiunianEn(sx, year)
+  const rooster2028 = sx.slug === 'ji' && year === 2028
   const detail = getShengXiaoEn(sx.slug)
   const name = detail?.name ?? ''
   const y2027 = year === 2027 ? LIUNIAN_2027_DETAIL_EN[sx.slug] : undefined
@@ -474,7 +481,13 @@ function enCopy(sx: ShengXiao, year: number): YearCopy {
     fanWarning: en.isFanTaiSui
       ? `${year} is a ${en.relationText} year for the ${name}. In traditional practice this is a year for a simple Tai Sui ritual, extra care with big decisions and a little more giving. Being out of step with the year branch does not mean disaster; it means the year’s energy is louder, so keep the pace steady.`
       : null,
-    sections: [
+    sections: rooster2028 ? [
+      ['Which birth years are Rooster years?', 'Recent Rooster years include 1969, 1981, 1993, 2005 and 2017. If your birthday falls in January or February, check the date of the lunar new year for your birth year before choosing a sign.'],
+      ['Career', 'A Rooster’s eye for detail can help a team finish a difficult project. If you keep revising the same proposal, agree on what a finished draft should include and ask a colleague to review it before you polish it again.'],
+      ['Money', 'If you are planning a move or a trip with someone, compare what each of you expects to spend. Agree on which costs you will share before making a booking.'],
+      ['Love and relationships', 'If you are single, a class or club that meets regularly gives you time to get to know someone. If you have a partner, ask what they would like to do together before filling the weekend with errands.'],
+      ['Health', en.health],
+    ] : [
       ['The year at a glance', en.overview],
       ['Career', en.career],
       ['Wealth', en.wealth],

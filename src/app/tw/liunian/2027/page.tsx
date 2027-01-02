@@ -1,3 +1,4 @@
+import Year2027Links from '@/components/Year2027Links'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import TaisuiTable, { TaisuiLegend } from '@/components/TaisuiTable'
@@ -81,20 +82,21 @@ export default function HantLiunian2027Page() {
       <section className="hw-c-box mb-6 mt-2">
         <h1 className="hw-c-h1">2027年運勢總覽：{getYearGanZhi(YEAR)}年誰犯太歲</h1>
         <p className="hw-c-lede">
-          這一年落在你身上是什麼，看兩件事：生肖與太歲的關係，決定「是否犯太歲」；
-          完整八字裡日主與流年干支的關係，決定「具體怎麼應」。前者一頁就能看完，後者需要排盤。
+          按傳統生肖說法，2027 丁未年有四個生肖犯太歲。羊值太歲（本命年）、牛沖太歲兼刑、狗刑太歲、鼠害太歲。
         </p>
+        <Year2027Links hant from="overview" />
         <p className="text-sm text-ink-light bg-paper-dark/30 border border-gold/15 rounded px-3 py-2 mt-3">
           ★ 時間邊界有兩個，別混用：民俗的過年是<b>春節 2 月 6 日</b>（安太歲、生肖輪替按此）；
           命理的年柱切換是<b>立春 2 月 4 日</b>（排八字按此）。兩者相差兩天，
           生日落在 2 月初的人尤其要先確認用哪個口徑。
         </p>
         <div className="mt-4">
+          <p className="mb-2 text-xs text-ink-light sm:hidden">左右滑動看其他年份，點選色塊看生肖運勢。</p>
           <TaisuiTable hant focusYear={YEAR} />
           <TaisuiLegend hant />
         </div>
         <p className="text-xs text-ink-light mt-3">
-          下表所列為 {YEAR} 年那一欄，每一格都能點進該生肖當年的詳細運勢。
+          表中標示了 {YEAR} 年，點選任一格可看該生肖當年的運勢。
           <Link href="/tw/liunian/taisui-biao" className="hw-c-link ml-1">看多年對照表 →</Link>
         </p>
       </section>
@@ -155,13 +157,13 @@ export default function HantLiunian2027Page() {
         </ul>
       </section>
 
-      <section className="hw-c-box mb-6">
-        <h2 className="hw-c-secTitle">12 個屬相的 2027 流年頁</h2>
-        <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-sm">
+      <section id="zodiac-2027" className="hw-c-box mb-6 scroll-mt-24">
+        <h2 className="hw-c-secTitle">選生肖看 2027 事業、財運與感情</h2>
+        <ul className="grid grid-cols-3 sm:grid-cols-4 gap-2 text-sm">
           {rows.map((r) => (
             <li key={r.sx.slug}>
-              <Link href={`/tw/shengxiao/${r.sx.slug}/${YEAR}`} className="hw-c-link">
-                屬{name(r.sx.name)} 2027 →
+              <Link href={`/tw/shengxiao/${r.sx.slug}/${YEAR}`} className="hw-c-link flex min-h-11 items-center justify-center rounded border border-gold/30">
+                屬{name(r.sx.name)} →
               </Link>
             </li>
           ))}

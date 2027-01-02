@@ -5,6 +5,7 @@
 //   · 数据一律来自 /api/paipan 真排盘引擎（paipan.ts 单一事实源），五行配色仅展示层
 //   · 藏干/十二长生/神煞/空亡行与 SHEN_SHA_NOTE 口径说明受 test-shensha-changsheng.mjs ⑤ 守护，不得改写
 //   · 价格取自 SKUS（单一事实源），本文件不得硬编码价格
+import ChartReadingGuide from '@/components/ChartReadingGuide'
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useRouter } from 'next/navigation';
@@ -348,11 +349,11 @@ export default function ChartPage() {
     // ★ 命书试读：仅未解锁时有值（服务端规则引擎生成，零 AI）
     const fatebookPreview = !chart.analysis.isPaid ? chart.free?.fatebookPreview ?? null : null;
     return (<main className="hw-page">
-      <div className="hw-wrap hw-c-pg">
+      <div className="hw-wrap hw-c-pg hw-home-pg">
         <Link href="/tw" className="hw-c-back">{H("‹ 重新排盤")}</Link>
         <h1 className="hw-c-h1">{H("日主")} {chart.dayMaster}{WX_CN[dayWx]}</h1>
         <p className="hw-c-meta">
-          {chart.input.year}{H("年")}{chart.input.month}{H("月")}{chart.input.day}{H("日")} {pad(chart.input.hour)}:{pad(chart.input.minute)}
+          {chart.input.year}{H("年")}{chart.input.month}{H("月")}{chart.input.day}{H("日")} {chart.hourUnknown ? '時辰未填' : <>{pad(chart.input.hour)}:{pad(chart.input.minute)}</>}
           {' · '}{chart.input.gender === 1 ? '乾造' : '坤造'} {H("· 農曆")}{H(lunarShort)}
         </p>
         <p className="hw-c-dx">{H("你的日主属")}{WX_CN[dayWx]}，{WX_DESC[dayWx]}</p>
@@ -362,7 +363,7 @@ export default function ChartPage() {
         {chart.hourUnknown && (
           <p className="mt-2 text-sm text-ink/70">
             {H("出生時辰未填：本盤按午時（12:00）假設排定，日柱與時柱可能與真實出生時辰不同。")}
-            <Link href={`/tw?y=${chart.input.year}&m=${chart.input.month}&d=${chart.input.day}&g=${chart.input.gender}`} className="hw-c-link ml-1">{H("補充時辰後重排 →")}</Link>
+            <Link href={`/tw?y=${chart.input.year}&m=${chart.input.month}&d=${chart.input.day}&g=${chart.input.gender}#free-chart`} className="hw-c-link ml-1 inline-flex min-h-11 items-center">{H("補充時辰後重排 →")}</Link>
           </p>
         )}
 
@@ -370,6 +371,7 @@ export default function ChartPage() {
         {chart.trueSolar?.dstNotice && (<div className="hw-c-warn">⚠ {H(chart.trueSolar.dstNotice)}</div>)}
 
         {/* 四柱（五行配色柱卡；日柱抬升） */}
+        <ChartReadingGuide locale="zh-Hant" stem={chart.dayMaster} element={WX_CN[dayWx]} count={wxCount[dayWx]} estimated={chart.hourUnknown} />
         <div className="hw-pillars" style={{ paddingTop: 28 }}>
           {pillars.map((p, i) => (<div key={i} className={`hw-c-pillar${i === 2 ? ' hw-day' : ''}`} style={{ '--i': i } as CSSProperties}>
               <span className="hw-t">{pillarNames[i]}</span>
@@ -486,7 +488,7 @@ export default function ChartPage() {
         </div>
 
         {/* 五行分布 */}
-        <h2 className="hw-c-h2">{H("五行分布")}</h2>
+        <h2 id="chart-elements" className="hw-c-h2 scroll-mt-24">{H("五行分布")}</h2>
         <div className="hw-c-bar5">
           {WX_ORDER.map((k) => wxCount[k] > 0 ? (<span key={k} className={`hw-${k}`} style={{ flex: wxCount[k] }}>
                 {WX_CN[k]}{wxCount[k]}
@@ -518,7 +520,7 @@ export default function ChartPage() {
         </div>
 
         {/* 大运时间轴（当前大运描黑圈；干支天干按五行着色） */}
-        <h2 className="hw-c-h2">{H("大运")}</h2>
+        <h2 id="chart-cycles" className="hw-c-h2 scroll-mt-24">{H("大运")}</h2>
         <div className="hw-c-dy">
           {chart.daYun.map((dy, i) => {
             const isCurrent = nowYearNum >= dy.startYear && nowYearNum <= dy.endYear;

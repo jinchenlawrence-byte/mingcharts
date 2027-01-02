@@ -257,6 +257,9 @@ for (const want of ['/tw', '/tw/shengxiao', '/tw/shengxiao/shu', '/tw/shengxiao/
 for (const want of ['/shengxiao/shu', '/bazi', '/article']) {
   if (!has(want)) { siteFail++; fail(`sitemap 丢了原有 ${want}`) }
 }
+if (urls.filter((u) => u.endsWith('/tw/taohua/2027')).length !== 1) {
+  siteFail++; fail('sitemap 必须且只能包含一次 /tw/taohua/2027')
+}
 const twCount = urls.filter((u) => u.includes('/tw')).length
 // 由构成推导而不是写死数字：落地页 1 + 生肖索引 1 + 伙伴页 1 + 年运入口页 1 + 太岁对照表 1
 //   + 12 属相 + 12×8 流年 + 文章索引 1 + 分类数 + 文章数
@@ -274,10 +277,11 @@ const expectTw = 54
   + SHENGXIAO.length // 12 个 /tw/shengxiao/<属相>/age（age 页面那条线，2026-11-12）
   + SHENGXIAO.length * LIUNIAN_YEARS.length // 12×8 流年
   + 1 + ARTICLE_CATEGORIES.length + articles.length // 文章索引 + 分类 + 文章
+  + 1 // /tw/taohua/2027
   + 52 // /tw/age hub + 51 个民國年次页（age 页面那条线，2026-11-12）
 if (twCount !== expectTw) {
   siteFail++
-  fail(`/tw 条目应为 ${expectTw}（落地页+生肖索引+伙伴页+年运入口页+太岁表+2027/2028 落地页+神煞总目录+免费查神煞+${SHENGXIAO.length} 属相），实际 ${twCount}`)
+  fail(`/tw 条目应为 ${expectTw}（落地页+生肖索引+伙伴页+年运入口页+太岁表+桃花查询+2027/2028 落地页+神煞总目录+免费查神煞+${SHENGXIAO.length} 属相），实际 ${twCount}`)
 }
 // 简体页 title 模板不得被本次改动动过
 const hansPage = readFileSync(near('app/(zh)/shengxiao/[animal]/page.tsx'), 'utf8')

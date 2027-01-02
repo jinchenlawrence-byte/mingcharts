@@ -157,6 +157,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE_URL}/tw/liunian/taisui-biao`, changeFrequency: 'yearly', priority: 0.7 },
     // 2027 丁未年落地页（繁体，第 35 轮）：台湾／香港的搜索高峰在 12 月中到 1 月底
     { url: `${BASE_URL}/tw/liunian/2027`, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${BASE_URL}/tw/taohua/2027`, changeFrequency: 'monthly', priority: 0.8 },
     // 2028 戊申年落地页（繁體，第 36 轮）：与 2027 同级，2028 生肖页的权重向此收口
     { url: `${BASE_URL}/tw/liunian/2028`, changeFrequency: 'monthly', priority: 0.9 },
     // 神煞總目錄（繁體，第 36 輪）

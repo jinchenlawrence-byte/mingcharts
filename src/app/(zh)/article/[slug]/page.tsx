@@ -1,3 +1,4 @@
+import Year2027Links from '@/components/Year2027Links'
 import Link from 'next/link'
 import Nav from '@/components/Nav'
 import PaipanCta from '@/components/PaipanCta'
@@ -12,6 +13,28 @@ import { CATEGORY_INTRO } from '@/lib/articleCategoryIntro'
 import { SKUS, formatPriceUSD } from '@/lib/pricing'
 import { hantAlternates } from '@/lib/hant-seo'
 
+// Limit this search copy to the Simplified Chinese article, including its JSON-LD.
+function findArticle(slug: string) {
+  const article = articles.find(a => a.slug === slug)
+  if (!article || slug !== '2027-dingwei-nian-yunshi') return article
+  return {
+    ...article,
+    title: '2027年干支是什么？丁未羊年的五行与生肖运势',
+    description: '2027 年的干支是丁未。天干丁属阴火，地支未属阴土，对应生肖羊。按八字排年柱看 2 月 4 日立春交节时刻，按春节换生肖则从 2 月 6 日正月初一算起。',
+    sections: [
+      {
+        heading: '一、2027 年为什么是丁未羊年？',
+        body: [
+          '干支纪年每年把天干、地支各往后推一位。2026 年是丙午，丙的下一位是丁，午的下一位是未，所以 2027 年是丁未。十二生肖中，午对应马，未对应羊。',
+          '比如 2027 年 2 月 5 日出生，按春节算生肖还属马，按立春排八字则已经进入丁未年。若出生在 2 月 4 日当天，还要核对出生时间和立春交节时刻。',
+          '为什么也有人说丁未属水？“天河水”是丙午、丁未这组干支的纳音。单看天干和地支，丁属火、未属土。两种说法用的是不同的分类方法。',
+        ],
+      },
+      ...article.sections.slice(1),
+    ],
+  }
+}
+
 export function generateStaticParams() {
   const articleParams = articles.map(a => ({ slug: a.slug }))
   const categoryParams = ARTICLE_CATEGORIES.map(c => ({ slug: c.slug }))
@@ -20,7 +43,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
-  const article = articles.find(a => a.slug === slug)
+  const article = findArticle(slug)
   const category = ARTICLE_CATEGORIES.find(c => c.slug === slug)
   // hreflang：与 /tw/article/<slug> 双向互指（矩阵由 lib/hant-seo 单一生成）
   const languages = hantAlternates(`/article/${slug}`)
@@ -108,7 +131,7 @@ export default async function ArticleOrCategoryPage({ params }: { params: Promis
   }
 
   // ===== 文章详情页 =====
-  const article = articles.find(a => a.slug === slug)
+  const article = findArticle(slug)
   if (!article) notFound()
 
   const related = articles
@@ -181,6 +204,9 @@ export default async function ArticleOrCategoryPage({ params }: { params: Promis
             <p className="text-ink-light text-sm border-b border-amber-100 pb-4 mb-6">
               {article.description}
             </p>
+            {(article.slug === '2027-dingwei-nian-yunshi' || article.slug === '2027-fantaishui' || article.slug === '2027-fan-taisui-shengxiao') && (
+              <Year2027Links hant={false} from="article" />
+            )}
 
             {/* 首屏排盘入口（2026-11-30 试点）：把已验证有效的表单搬到流量最大的页面 */}
             {pilot && (

@@ -1,3 +1,4 @@
+import Year2027Links from '@/components/Year2027Links'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Taohua2027 from '@/components/taohua/Taohua2027'
@@ -46,6 +47,7 @@ export default function HantTaohua2027Page() {
       </header>
 
       <Taohua2027 />
+      <Year2027Links hant from="taohua" />
 
       <section className="hw-c-box mb-6">
         <h2 className="hw-c-secTitle">2027 桃花怎麼看？先分清三件事</h2>
@@ -143,8 +145,6 @@ export default function HantTaohua2027Page() {
       </p>
 
       <p className="text-center text-xs text-ink-light mt-4">
-        <Link href="/tw/liunian/2027" className="hw-c-link">看 2027 丁未年運勢總覽 →</Link>
-        <span className="mx-2">·</span>
         <Link href="/tw" className="hw-c-link">回首頁</Link>
       </p>
     </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import ChartReadingGuide from '@/components/ChartReadingGuide'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -139,11 +140,11 @@ export default function EnChartClient() {
 
   return (
     <main className="hw-page">
-      <div className="hw-wrap hw-c-pg">
+      <div className="hw-wrap hw-c-pg hw-home-pg">
         <Link href="/en" className="hw-c-back">‹ New chart</Link>
         <h1 className="hw-c-h1">Day Master {stemEn(chart.dayMaster)} · {STEM_WX[chart.dayMaster] ?? ''}</h1>
         <p className="hw-c-meta">
-          {chart.input.year}-{chart.input.month}-{chart.input.day} {String(chart.input.hour).padStart(2, '0')}:{String(chart.input.minute).padStart(2, '0')}
+          {chart.input.year}-{chart.input.month}-{chart.input.day} {chart.hourUnknown ? 'Time unknown' : <>{String(chart.input.hour).padStart(2, '0')}:{String(chart.input.minute).padStart(2, '0')}</>}
           {' · '}{chart.input.gender === 1 ? 'Male' : 'Female'}{' · '}True Solar Time: {chart.trueSolar ? `${chart.trueSolar.offsetMin >= 0 ? '+' : ''}${chart.trueSolar.offsetMin} min (${chart.trueSolar.zone})` : 'not applied'}
         </p>
         {/* Unknown-hour notice (2026-11-17): the quick form does not require a birth hour,
@@ -152,7 +153,7 @@ export default function EnChartClient() {
         {chart.hourUnknown && (
           <p className="mt-2 text-sm text-ink/70">
             Birth hour not given: this chart assumes 12:00 noon, so the day and hour pillars may differ from your actual birth time.
-            <Link href={`/en?y=${chart.input.year}&m=${chart.input.month}&d=${chart.input.day}&g=${chart.input.gender}`} className="hw-c-link ml-1">Add the hour and recast →</Link>
+            <Link href={`/en?y=${chart.input.year}&m=${chart.input.month}&d=${chart.input.day}&g=${chart.input.gender}#free-chart`} className="hw-c-link ml-1 inline-flex min-h-11 items-center">Add the hour and recast →</Link>
           </p>
         )}
         {chart.trueSolar?.dstNotice && (
@@ -161,12 +162,13 @@ export default function EnChartClient() {
           </div>
         )}
 
+        <ChartReadingGuide locale="en" stem={stemEn(chart.dayMaster)} element={STEM_WX[chart.dayMaster]} count={counts[STEM_WX[chart.dayMaster]]} estimated={chart.hourUnknown} />
         <div className="hw-pillars" style={{ paddingTop: 28 }}>
           {pillars.map((p, i) => (
             <div key={i} className={`hw-c-pillar${i === 2 ? ' hw-day' : ''}`}>
               <span className="hw-t">{['Year', 'Month', 'Day', 'Hour'][i]}</span>
-              <span className={`hw-g hw-${(STEM_WX[p.ganZhi[0]] ?? 'water').toLowerCase()}`}>{stemEn(p.ganZhi[0])}</span>
-              <span className={`hw-g hw-${(BRANCH_WX[p.ganZhi[1]] ?? 'water').toLowerCase()}`}>{branchEn(p.ganZhi[1])}</span>
+              <span style={{ fontSize: 'clamp(16px, 5vw, 54px)' }} className={`hw-g hw-${(STEM_WX[p.ganZhi[0]] ?? 'water').toLowerCase()}`}>{stemEn(p.ganZhi[0])}</span>
+              <span style={{ fontSize: 'clamp(16px, 5vw, 54px)' }} className={`hw-g hw-${(BRANCH_WX[p.ganZhi[1]] ?? 'water').toLowerCase()}`}>{branchEn(p.ganZhi[1])}</span>
             </div>
           ))}
         </div>
@@ -233,7 +235,7 @@ export default function EnChartClient() {
           </div>
         </div>
 
-        <h2 className="hw-c-h2">Five Elements</h2>
+        <h2 id="chart-elements" className="hw-c-h2 scroll-mt-24">Five Elements</h2>
         <div className="grid grid-cols-5 gap-2 text-center text-sm">
           {WX_ORDER.map((k) => (
             <div key={k} className="rounded border border-gold/15 p-2">
@@ -262,7 +264,7 @@ export default function EnChartClient() {
           </div>
         </div>
 
-        <h2 className="hw-c-h2">Luck Pillars</h2>
+        <h2 id="chart-cycles" className="hw-c-h2 scroll-mt-24">Luck Pillars</h2>
         <div className="hw-c-dy">
           {chart.daYun.map((dy, i) => {
             const now = new Date().getFullYear()

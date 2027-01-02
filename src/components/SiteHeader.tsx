@@ -23,6 +23,11 @@ import LangSwitcher from '@/components/LangSwitcher'
 
 // 五行点 · 品牌标识（木火土金水）：色值与 --hw-* 令牌同源
 const DOTS = BRAND_DOTS
+const menuLabels = {
+  'zh-Hans': { open: '菜单', close: '关闭菜单' },
+  'zh-Hant': { open: '選單', close: '關閉選單' },
+  en: { open: 'Menu', close: 'Close menu' },
+}
 
 export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }) {
   const router = useRouter()
@@ -185,10 +190,10 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
         onClick={() => setDrawer(true)}
         aria-expanded={drawer}
         aria-controls="mobile-nav-drawer"
-        aria-label={`${NAV_ARIA[locale]} · 菜单`}
+        aria-label={`${NAV_ARIA[locale]} · ${menuLabels[locale].open}`}
         className="shrink-0 rounded-full border border-ink/10 px-3 py-2 text-[13px] font-medium text-ink/70 transition-colors hover:text-ink sm:hidden"
       >
-        菜单
+        {menuLabels[locale].open}
       </button>
 
       {drawer && (
@@ -206,7 +211,7 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
               <button
                 type="button"
                 onClick={() => { setDrawer(false); drawerBtnRef.current?.focus() }}
-                aria-label="关闭菜单"
+                aria-label={menuLabels[locale].close}
                 className="rounded-full px-2 py-1 text-[13px] text-ink/70 transition-colors hover:text-ink"
               >
                 ✕
