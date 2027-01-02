@@ -23,6 +23,40 @@ export function generateStaticParams() {
   ]
 }
 
+function articleIntro(article: (typeof articles)[number]) {
+  if (article.slug === 'shilingri-chafa') {
+    return {
+      title: '十靈日是什麼？10 個日柱對照表與八字查詢方法',
+      description: '十靈日是傳統八字中十組特定日柱的統稱。查法只看日柱，將日干和日支由上往下連起來，再跟下表核對。',
+    }
+  }
+  return { title: toHant(article.title), description: toHant(article.description) }
+}
+
+function ShiLingGuide() {
+  return (
+    <section className="mb-6">
+      <h2 className="text-xl font-bold text-ink mb-3">一、十靈日怎麼看？</h2>
+      <table className="w-full table-fixed border-collapse text-center text-ink">
+        <caption className="pb-2 text-sm text-ink-light">十靈日的 10 組日柱</caption>
+        <tbody>
+          {[
+            ['甲辰', '乙亥', '丙辰', '丁酉', '戊午'],
+            ['庚戌', '庚寅', '辛亥', '壬寅', '癸未'],
+          ].map(row => (
+            <tr key={row[0]}>
+              {row.map(pair => <td key={pair} className="border border-gold/25 py-3 font-semibold">{pair}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="hw-c-body mt-4">例如，日柱上方是「甲」、下方是「辰」，合起來是「甲辰」，就在表中。如果只有年柱是甲辰，日柱是甲子，就不算十靈日。</p>
+      <p className="hw-c-body mt-2">戊午也列在六秀日中，同時看到兩個名稱是正常的。</p>
+      <Link href="/tw#free-chart" className="hw-c-link inline-flex min-h-11 items-center">免費排盤，查我的日柱 →</Link>
+    </section>
+  )
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const article = articles.find((a) => a.slug === slug)
@@ -30,8 +64,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const languages = hantAlternates(`/article/${slug}`)
   if (article) {
     return {
-      title: toHant(article.title),
-      description: toHant(article.description),
+      ...articleIntro(article),
       alternates: { canonical: `/tw/article/${slug}`, languages },
     }
   }
@@ -108,6 +141,7 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
   //   只取同分类会让边缘分类的相关块空缺，文章页之间缺乏横向通路 → 抓取优先级下降。
   const related = relatedHantArticles(article, 6)
   const catName = toHant(ARTICLE_CATEGORIES.find((c) => c.slug === article.category)?.name ?? '')
+  const { title, description } = articleIntro(article)
   const cta = article.cta
   const pilot = isArticleFormPilot('zh-Hant', article.slug)
 
@@ -119,8 +153,8 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
       {
         '@type': 'Article',
         '@id': `${articleUrl}#article`,
-        headline: toHant(article.title),
-        description: toHant(article.description),
+        headline: title,
+        description: description,
         // ★ 与简体页区分：繁体页声明 zh-Hant，否则结构化数据与 hreflang 自相矛盾
         inLanguage: 'zh-Hant',
         mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
@@ -134,7 +168,7 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
           { '@type': 'ListItem', position: 1, name: '首頁', item: `${BASE}/tw` },
           { '@type': 'ListItem', position: 2, name: '命理知識', item: `${BASE}/tw/article` },
           { '@type': 'ListItem', position: 3, name: catName, item: `${BASE}/tw/article/${article.category}` },
-          { '@type': 'ListItem', position: 4, name: toHant(article.title), item: articleUrl },
+          { '@type': 'ListItem', position: 4, name: title, item: articleUrl },
         ],
       },
     ],
@@ -161,8 +195,8 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
           <div className="mb-4">
             <span className="inline-block bg-gold/10 text-ink/70 text-xs px-2 py-1 rounded">{catName}</span>
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-ink mb-4 leading-tight">{toHant(article.title)}</h1>
-          <p className="text-ink-light text-sm border-b border-amber-100 pb-4 mb-6">{toHant(article.description)}</p>
+          <h1 className="text-2xl md:text-3xl font-bold text-ink mb-4 leading-tight">{title}</h1>
+          <p className="text-ink-light text-sm border-b border-amber-100 pb-4 mb-6">{description}</p>
           {(article.slug === '2027-dingwei-nian-yunshi' || article.slug === '2027-fantaishui' || article.slug === '2027-fan-taisui-shengxiao') && (
             <Year2027Links hant from="article" />
           )}
@@ -190,7 +224,9 @@ export default async function HantArticlePage({ params }: { params: Promise<{ sl
           )}
 
           <div id="article-body" className="prose prose-amber max-w-none">
-            {article.sections.map((section, i) => (
+            {article.sections.map((section, i) => article.slug === 'shilingri-chafa' && i === 0 ? (
+              <ShiLingGuide key={i} />
+            ) : (
               <section key={i} className="mb-6">
                 <h2 className="text-xl font-bold text-ink mb-3">{toHant(section.heading)}</h2>
                 {section.body.map((p, j) => (

@@ -36,6 +36,10 @@ const TONE_BADGE_EN: Record<string, string> = {
 
 // Override only the named language, sign and year.
 const PAGE_INTENT_COPY: Record<string, { h1: string; intro: string }> = {
+  'en:shu:2028': {
+    h1: 'Rat Horoscope 2028: Is It a Good Year for the Rat?',
+    intro: 'Traditionally, yes, especially for working with others. In 2028, the Year of the Monkey, the Monkey and Rat share a traditional bond known as San He, or Three Harmonies. This pairing is associated with cooperation, though it cannot predict how a particular relationship or project will turn out.',
+  },
   'en:ji:2028': {
     h1: 'Rooster Horoscope 2028: Career, Love and Money',
     intro: '2028 is the Year of the Monkey. In the Chinese zodiac, the Monkey and Rooster have no direct clash, so the traditional outlook for Roosters is steady. That leaves room to finish a project at work, make time for a relationship or revisit a shared budget.',
@@ -481,7 +485,13 @@ function enCopy(sx: ShengXiao, year: number): YearCopy {
     fanWarning: en.isFanTaiSui
       ? `${year} is a ${en.relationText} year for the ${name}. In traditional practice this is a year for a simple Tai Sui ritual, extra care with big decisions and a little more giving. Being out of step with the year branch does not mean disaster; it means the year’s energy is louder, so keep the pace steady.`
       : null,
-    sections: rooster2028 ? [
+    sections: sx.slug === 'shu' && year === 2028 ? [
+      ['The Rat and Tai Sui in 2028', 'Tai Sui here refers to the zodiac influence of the year. The Rat and Monkey form part of the Rat–Dragon–Monkey trio, so this reading describes their relationship as harmonious.'],
+      ['Career', 'Imagine a colleague brings you a promising idea. Before taking on a joint project, try one small task together and agree on who will make the final call.'],
+      ['Love and relationships', 'If you are single, a shared interest can give you an easy way to start a conversation. With a partner, try taking turns planning a day together.'],
+      ['Money', 'Before a group trip, ask what everyone is comfortable spending. Agree on which costs to split and which activities are optional.'],
+      ['Health', en.health],
+    ] : rooster2028 ? [
       ['Which birth years are Rooster years?', 'Recent Rooster years include 1969, 1981, 1993, 2005 and 2017. If your birthday falls in January or February, check the date of the lunar new year for your birth year before choosing a sign.'],
       ['Career', 'A Rooster’s eye for detail can help a team finish a difficult project. If you keep revising the same proposal, agree on what a finished draft should include and ask a colleague to review it before you polish it again.'],
       ['Money', 'If you are planning a move or a trip with someone, compare what each of you expects to spend. Agree on which costs you will share before making a booking.'],

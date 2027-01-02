@@ -18,6 +18,10 @@ export function generateStaticParams() {
 
 // Only listed sign/year pairs override the generic search snippet.
 const INTENT_META: Record<string, { title: string; description: string }> = {
+  'shu/2028': {
+    title: 'Rat Horoscope 2028: Is It a Good Year for the Rat?',
+    description: 'How does the Year of the Monkey affect the Rat? Explore the traditional Rat–Monkey pairing and what it means for work, love and shared expenses in 2028.',
+  },
   'ji/2028': {
     title: 'Rooster Horoscope 2028: Career, Love and Money',
     description: 'Born in a Year of the Rooster? See how the 2028 Year of the Monkey relates to your sign, with practical ideas for work, relationships and everyday spending.',

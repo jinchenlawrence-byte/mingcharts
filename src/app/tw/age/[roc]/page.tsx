@@ -10,6 +10,7 @@ import {
   rocRow,
   yearFromRoc,
 } from '@/lib/ageData'
+import { LIUNIAN_YEARS } from '@/lib/shengxiaoData'
 import { AgeTable } from '@/components/age/AgeTable'
 
 export const revalidate = 86400
@@ -35,7 +36,7 @@ export async function generateMetadata({
   const r = rocRow(roc)
   const ageText = r.ageMin === r.ageMax ? `${r.ageMax}` : `${r.ageMin}–${r.ageMax}`
   // Keep the other birth cohorts on the existing snippet for comparison.
-  if ([63, 69, 86].includes(roc)) {
+  if ([63, 69, 79, 86].includes(roc)) {
     return {
       title: `${roc}年次今年幾歲？${AGE_REF_YEAR}年生日後${r.ageMax}歲，生日前${r.ageMin}歲`,
       description: `民國${roc}年次是西元${r.year}年出生。${AGE_REF_YEAR}年生日當天起滿${r.ageMax}歲，生日前是${r.ageMin}歲，虛歲${r.xu}歲。另附前後年次對照表，並說明立春前後的生肖怎麼算。`,
@@ -61,6 +62,7 @@ export default async function HantRocYearPage({
   const r = rocRow(roc)
   const year = yearFromRoc(roc)
   const ageText = r.ageMin === r.ageMax ? `${r.ageMax}` : `${r.ageMin}–${r.ageMax}`
+  const outlookYear = roc === 79 ? AGE_REF_YEAR : 2026
   const neighborhood = rocNeighborhood(roc)
   const prev = roc > ROC_FROM ? roc - 1 : null
   const next = roc < ROC_TO ? roc + 1 : null
@@ -95,7 +97,7 @@ export default async function HantRocYearPage({
   }
 
   return (
-    <div className="hw-wrap hw-c-pg">
+    <div className="hw-wrap hw-c-pg" style={roc === 79 ? { paddingInline: 16 } : undefined}>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }}
@@ -109,10 +111,26 @@ export default async function HantRocYearPage({
         <span>民國 {roc} 年次</span>
       </nav>
 
-      <h1 className="hw-c-h1">民國 {roc} 年次（{year} 年出生）今年幾歲？</h1>
-      <p className="hw-lede">
-        民國 {roc} 年次就是西元 {year} 年出生，生肖屬{r.name}。以 {AGE_REF_YEAR} 年計算，實歲 {ageText} 歲、虛歲 {r.xu} 歲。以下把換算、歲數與同世代對照一次列出。
-      </p>
+      {roc === 79 ? (
+        <>
+          <h1 className="hw-c-h1">{roc}年次今年幾歲？</h1>
+          <p className="hw-lede">
+            民國 {roc} 年次是西元 {year} 年出生。<br />
+            {AGE_REF_YEAR} 年<strong><span className="whitespace-nowrap">生日前 {r.ageMin} 歲</span>，<span className="whitespace-nowrap">生日當天起滿 {r.ageMax} 歲</span></strong>，<span className="whitespace-nowrap">虛歲 {r.xu} 歲。</span>
+          </p>
+          <p className="mb-5 text-sm leading-relaxed">
+            {year} 年立春前出生屬蛇，立春後屬馬。<br />
+            <Link className="hw-c-link inline-flex min-h-11 items-center" href="/tw#free-chart">用出生日期免費排盤 →</Link>
+          </p>
+        </>
+      ) : (
+        <>
+          <h1 className="hw-c-h1">民國 {roc} 年次（{year} 年出生）今年幾歲？</h1>
+          <p className="hw-lede">
+            民國 {roc} 年次就是西元 {year} 年出生，生肖屬{r.name}。以 {AGE_REF_YEAR} 年計算，實歲 {ageText} 歲、虛歲 {r.xu} 歲。以下把換算、歲數與同世代對照一次列出。
+          </p>
+        </>
+      )}
 
       <div className="hw-c-box mb-6">
         <h2 className="hw-c-secTitle">民國 {roc} 年次答案卡</h2>
@@ -173,13 +191,13 @@ export default async function HantRocYearPage({
             <div className="font-bold text-ink">屬{r.name}今年幾歲？</div>
             <div className="text-xs text-ink-light mt-1">完整出生年份、實歲與虛歲對照表</div>
           </Link>
-          <Link
-            href={`/tw/shengxiao/${r.animal}/2026`}
+          {LIUNIAN_YEARS.includes(outlookYear) && <Link
+            href={`/tw/shengxiao/${r.animal}/${outlookYear}`}
             className="block border border-gold/20 rounded-lg p-4 hover:bg-gold/5 transition"
           >
-            <div className="font-bold text-ink">2026 年屬{r.name}流年</div>
+            <div className="font-bold text-ink">{outlookYear} 年屬{r.name}流年</div>
             <div className="text-xs text-ink-light mt-1">太歲關係、事業、財運、感情與健康</div>
-          </Link>
+          </Link>}
         </div>
       </div>
 
@@ -216,7 +234,7 @@ export default async function HantRocYearPage({
         <p className="hw-c-dx">
           同一年次的人，八字可能完全不同。輸入完整出生時辰，查看四柱、五行喜忌與未來流年。
         </p>
-        <Link href="/tw" className="hw-c-btnBig">
+        <Link href={roc === 79 ? '/tw#free-chart' : '/tw'} className="hw-c-btnBig">
           免費排盤 →
         </Link>
       </div>
