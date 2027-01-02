@@ -1,5 +1,6 @@
 'use client'
 
+import { ElementExample, ZodiacReading } from '@/components/ChartFreeReading'
 import ChartReadingGuide from '@/components/ChartReadingGuide'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -245,6 +246,8 @@ export default function EnChartClient() {
           ))}
         </div>
 
+        <ElementExample locale="en" element={STEM_WX[chart.dayMaster]} />
+
         <div className="hw-c-two mt-5">
           <div className="hw-c-box">
             <h3 className="hw-c-secTitle">Strength &amp; structure</h3>
@@ -279,6 +282,8 @@ export default function EnChartClient() {
             )
           })}
         </div>
+
+        <ZodiacReading locale="en" branch={chart.pillars.year.ganZhi[1]} />
 
         <SaveChart locale="en" />
         <div className="mt-4 text-center">

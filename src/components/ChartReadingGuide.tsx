@@ -20,6 +20,7 @@ export default function ChartReadingGuide({ locale, stem, element, count, estima
       <div className="flex flex-wrap gap-x-5">
         <a href="#chart-elements" className="hw-c-link inline-flex min-h-11 items-center">{en ? 'Five Elements' : '五行分布'} ↓</a>
         <a href="#chart-cycles" className="hw-c-link inline-flex min-h-11 items-center">{en ? 'Luck Pillars' : tw ? '大運時間表' : '大运时间表'} ↓</a>
+        <a href="#chart-zodiac" className="hw-c-link inline-flex min-h-11 items-center">{en ? 'Zodiac guide' : tw ? '生肖與年運' : '生肖与年运'} ↓</a>
       </div>
     </aside>
   )

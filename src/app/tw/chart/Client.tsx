@@ -5,6 +5,7 @@
 //   · 数据一律来自 /api/paipan 真排盘引擎（paipan.ts 单一事实源），五行配色仅展示层
 //   · 藏干/十二长生/神煞/空亡行与 SHEN_SHA_NOTE 口径说明受 test-shensha-changsheng.mjs ⑤ 守护，不得改写
 //   · 价格取自 SKUS（单一事实源），本文件不得硬编码价格
+import { ElementExample, ZodiacReading } from '@/components/ChartFreeReading'
 import ChartReadingGuide from '@/components/ChartReadingGuide'
 import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
@@ -499,6 +500,8 @@ export default function ChartPage() {
         </p>
         <p className="hw-note">{H("按四柱天干＋地支八字统计；藏干与地支合化未计入，仅作快速印象。")}</p>
 
+        <ElementExample locale="zh-Hant" element={WX_CN[dayWx]} />
+
         {/* 格局旺衰 / 胎元命宫 */}
         <div className="hw-c-two" style={{ marginTop: 20 }}>
           <div className="hw-c-box">
@@ -536,6 +539,8 @@ export default function ChartPage() {
         <p className="hw-note">{H("起運：")}{H(chart.qiYun)}{H("。大運十年一步，以節氣精確換運；當前大運的吉凶細斷見解鎖後的「大運流年」卷。")}</p>
 
         {/* 保存命盘 */}
+        <ZodiacReading locale="zh-Hant" branch={chart.pillars.year.ganZhi[1]} />
+
         <SaveChart locale="zh-Hant" />
 
         {/* 分享：带 utm_source=share，用于统计分享带来的访问（结果页是最自然的传播点） */}
