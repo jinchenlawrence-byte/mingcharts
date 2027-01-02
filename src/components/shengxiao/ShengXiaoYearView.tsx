@@ -158,7 +158,7 @@ export function ShengXiaoYearView({ locale, sx, year }: { locale: SiteLang; sx: 
   const emphasizeForm = locale === 'zh-Hant' && year === 2027
 
   return (
-    <div className={`hw-wrap hw-c-pg${locale === 'en' ? ' hw-en-y' : ''}`}>
+    <div className={`hw-wrap hw-c-pg hw-zodiac-year${locale === 'en' ? ' hw-en-y' : ''}`}>
       <div className="hw-narrow">
         <nav className="hw-c-back">
           <Link href={pathForLang('/', locale)}>{copy.home}</Link>

@@ -187,7 +187,7 @@ export default function BirthQuickForm({
   }
 
   return (
-    <div ref={rootRef} className={`hw-c-box mb-6${prominent ? ' hw-y-form--emph' : ''}${className ? ` ${className}` : ''}`}>
+    <div ref={rootRef} className={`hw-quick-chart hw-c-box mb-6${prominent ? ' hw-y-form--emph' : ''}${className ? ` ${className}` : ''}`}>
       {prominent && t.eyebrow && <p className="hw-y-form-eyebrow">{t.eyebrow}</p>}
       {!compact && <h2 className={`hw-c-secTitle${prominent ? ' hw-y-form-title' : ''}`}>{t.title}</h2>}
       {!compact && <p className="hw-c-body mb-4">{t.body}</p>}
@@ -201,7 +201,7 @@ export default function BirthQuickForm({
           />
         </div>
         {/* 时辰与性别同一行：只增加一行高度，不把 CTA 压出首屏；时辰首项即「不确定」 */}
-        <div className="flex items-end gap-3">
+        <div className="hw-quick-time flex items-end gap-3">
           <div className="min-w-0 flex-1">
             <label className="hw-f" htmlFor={`${idPrefix}-h`}>{t.hour}</label>
             <select id={`${idPrefix}-h`} className="hw-sel" value={hour} onChange={(e) => { markStart(); setHour(e.target.value) }}>

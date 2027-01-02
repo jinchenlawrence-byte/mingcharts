@@ -19,14 +19,16 @@ export default function FreeChartPlace({ value, onChange, locale, onOpen }: {
 }) {
   const [open, setOpen] = useState(false)
   const [choose, close, clear] = copy[locale]
+  const zonePlaceholder = locale === 'en' ? 'Other · Time zone'
+    : locale === 'zh-Hant' ? '其它時區（如 UTC）' : '其它时区（如 UTC）'
   const name = value.mode === 'city' ? localize(value.name || value.cityId, locale)
     : value.mode === 'zone' ? value.zone : choose
   return (
-    <div className="mt-2">
+    <div className="hw-free-place mt-2">
       <div className="flex items-center gap-2">
         <button type="button" className="hw-sel flex min-h-11 min-w-0 items-center justify-between gap-2" aria-expanded={open}
           onClick={() => { if (!open) onOpen?.(); setOpen(!open) }}>
-          <span className="truncate">{open ? close : name}</span>
+          <span className="min-w-0 text-left [overflow-wrap:anywhere] sm:truncate">{open ? close : name}</span>
           <span aria-hidden="true">{open ? '−' : '+'}</span>
         </button>
         {value.mode !== 'none' && (
@@ -36,7 +38,7 @@ export default function FreeChartPlace({ value, onChange, locale, onOpen }: {
       </div>
       {open && (
         <div className="mt-3">
-          <BirthPlacePicker value={value} locale={locale} onChange={v => {
+          <BirthPlacePicker value={value} locale={locale} zonePlaceholder={zonePlaceholder} onChange={v => {
             onChange(v)
             if (v.mode === 'city') setOpen(false)
           }} />

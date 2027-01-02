@@ -105,7 +105,7 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
   return (
     <nav
       aria-label={NAV_ARIA[locale]}
-      className="sticky top-3 z-50 mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-[1240px] items-center justify-between gap-2 rounded-full border border-ink/10 bg-[var(--hw-surface)] py-2 pl-3 pr-2 shadow-[var(--sh-2)] backdrop-blur-md sm:gap-3 sm:pl-5"
+      className="hw-site-header sticky top-3 z-50 mx-auto mt-4 flex w-[calc(100%-2rem)] max-w-[1240px] items-center justify-between gap-2 rounded-full border border-ink/10 bg-[var(--hw-surface)] py-2 pl-3 pr-2 shadow-[var(--sh-2)] backdrop-blur-md sm:gap-3 sm:pl-5"
     >
       <Link
         href={pathForLang('/', locale)}
@@ -180,7 +180,12 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
             className="shrink-0 rounded-full px-3.5 py-2 text-[13px] font-bold transition hover:brightness-110 sm:px-5 sm:text-[15px]"
             style={{ background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-fg)' }}
           >
-            {AUTH_LABEL[locale]}
+            {locale === 'en' ? (
+              <>
+                <span className="hidden min-[380px]:inline">{AUTH_LABEL[locale]}</span>
+                <span className="min-[380px]:hidden">Sign in</span>
+              </>
+            ) : AUTH_LABEL[locale]}
           </Link>
         )}
       </div>
@@ -212,7 +217,7 @@ export default function SiteHeader({ locale = 'zh-Hans' }: { locale?: SiteLang }
                 type="button"
                 onClick={() => { setDrawer(false); drawerBtnRef.current?.focus() }}
                 aria-label={menuLabels[locale].close}
-                className="rounded-full px-2 py-1 text-[13px] text-ink/70 transition-colors hover:text-ink"
+                className="min-h-11 min-w-11 rounded-full px-2 py-1 text-[13px] text-ink/70 transition-colors hover:text-ink"
               >
                 ✕
               </button>

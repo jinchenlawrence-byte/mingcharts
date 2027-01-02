@@ -43,7 +43,7 @@ export function BirthDateFields({ value, onChange, locale, ids }: {
   }
   const limits = [lastYear, 12, month ? days(Number(year), Number(month)) : 31]
   return (
-    <div className="grid grid-cols-3 gap-2">
+    <div className="hw-birth-date grid grid-cols-3 gap-2">
       {(['year', 'month', 'day'] as const).map((key, i) => (
         <div key={key} className="min-w-0">
           <label className="hw-f" htmlFor={ids[i]}>{labels[locale][i]}</label>

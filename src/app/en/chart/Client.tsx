@@ -237,7 +237,7 @@ export default function EnChartClient() {
         </div>
 
         <h2 id="chart-elements" className="hw-c-h2 scroll-mt-24">Five Elements</h2>
-        <div className="grid grid-cols-5 gap-2 text-center text-sm">
+        <div className="hw-element-counts grid grid-cols-5 gap-2 text-center text-sm">
           {WX_ORDER.map((k) => (
             <div key={k} className="rounded border border-gold/15 p-2">
               <div className="font-bold text-ink">{k}</div>

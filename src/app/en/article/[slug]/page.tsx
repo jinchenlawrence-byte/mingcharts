@@ -215,7 +215,7 @@ export default async function EnArticleOrCategoryPage({
           <span>Article</span>
         </nav>
 
-        <article className="hw-c-box p-6! md:p-8! mb-6">
+        <article className="hw-c-box p-4! sm:p-6! md:p-8! mb-6">
           <div className="mb-4">
             <span className="inline-block bg-gold/10 text-ink/70 text-xs px-2 py-1 rounded">
               {catName}

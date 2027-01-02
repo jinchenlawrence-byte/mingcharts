@@ -107,11 +107,12 @@ function cityLabel(c: GlobalCity): string {
 }
 
 export default function BirthPlacePicker({
-  value, onChange, label, accent = 'amber', allowNone = true, locale = 'zh-Hans'
+  value, onChange, label, zonePlaceholder, accent = 'amber', allowNone = true, locale = 'zh-Hans'
 }: {
   value: BirthPlaceValue
   onChange: (v: BirthPlaceValue) => void
   label?: string
+  zonePlaceholder?: string
   accent?: Accent
   allowNone?: boolean
   /** 繁體樹傳 zh-Hant；預設 zh-Hans 保證簡體頁逐字不變 */
@@ -214,8 +215,8 @@ export default function BirthPlacePicker({
       <label className="block text-sm font-medium text-ink/70 mb-1">{labelText}</label>
 
       {/* 三级级联 */}
-      <div className="grid grid-cols-3 gap-2">
-        <select className={`${selectCls} ${FOCUS[accent]}`}
+      <div className="hw-place-region grid grid-cols-3 gap-2">
+        <select aria-label={L('国家')} className={`${selectCls} ${FOCUS[accent]}`}
           value={cc}
           onChange={e => {
             if (e.target.value === '__none__') {
@@ -232,7 +233,7 @@ export default function BirthPlacePicker({
             <option key={co.code} value={co.code}>{L(co.name)}</option>
           ))}
         </select>
-        <select className={`${selectCls} ${FOCUS[accent]}`}
+        <select aria-label={L('州/省')} className={`${selectCls} ${FOCUS[accent]}`}
           disabled={!cc || cc === '__none__'}
           value={a1}
           onChange={e => setA1(e.target.value)}
@@ -242,7 +243,7 @@ export default function BirthPlacePicker({
             <option key={ad.code} value={ad.code}>{L(ad.name)}</option>
           ))}
         </select>
-        <select className={`${selectCls} ${FOCUS[accent]}`}
+        <select aria-label={L('城市')} className={`${selectCls} ${FOCUS[accent]}`}
           disabled={!a1}
           value={value.mode === 'city' ? value.cityId : ''}
           onChange={e => e.target.value && commitCity(e.target.value)}
@@ -258,6 +259,7 @@ export default function BirthPlacePicker({
       <div className="relative mt-2">
         <input
           ref={searchBoxRef}
+          aria-label={locale === 'en' ? 'Search by city' : L('搜索城市')}
           type="text"
           placeholder={L('🔍 输入城市名搜索…')}
           className={`w-full px-3 py-2 border border-gold/20 rounded-md text-sm focus:outline-none focus:ring-2 ${FOCUS[accent]}`}
@@ -294,7 +296,8 @@ export default function BirthPlacePicker({
       <div className="mt-2">
         <input
           list={`zp-${uid}`}
-          placeholder={L('其它：手动选择时区（如 America/Phoenix）')}
+          aria-label={locale === 'en' ? 'Time zone' : L('时区')}
+          placeholder={zonePlaceholder ?? L('其它：手动选择时区（如 America/Phoenix）')}
           className={`w-full px-3 py-2 border rounded-md text-sm focus:outline-none focus:ring-2 ${
             value.mode === 'zone'
               ? `border-gray-500 ring-1 ring-gray-200 ${FOCUS[accent]}`
@@ -310,7 +313,7 @@ export default function BirthPlacePicker({
         {/* 进阶经度（折叠，可选） */}
         <details className="mt-1.5 text-xs text-ink-light">
           <summary className="cursor-pointer select-none text-ink-light">{L('进阶：填写经度（可选）')}</summary>
-          <input type="number" step="0.01" placeholder={L('经度，如 -74.0')}
+          <input aria-label={locale === 'en' ? 'Longitude' : L('经度')} type="number" step="0.01" placeholder={L('经度，如 -74.0')}
             className="mt-1 w-full px-3 py-2 border border-gold/20 rounded-md text-sm focus:outline-none focus:ring-2"
             value={value.mode === 'zone' && value.lng !== undefined ? value.lng : ''}
             onChange={e => onLngChange(e.target.value)}
